@@ -1,0 +1,41 @@
+/* Touch rules. Loaded last so they win. See js/core/touch.js and js/core/haptics.js for the why. */
+
+/* No pinch zoom, no double-tap zoom, anywhere in the app shell. Panning still works. (The Lens zooms level pages instead.) */
+html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+a,button,summary,[role=button]{touch-action:manipulation}
+/* Cards you drag to scroll must never start a long-press preview or text selection. */
+a,.rec,.descent,.concept,.chapter-head,.tab,.chip,.tool,.chip-btn,.wire-head,.sweep-row,.hint{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.line,.line code,pre,code,.res-text,input,textarea{-webkit-user-select:text;user-select:text}
+a{-webkit-user-drag:none}
+
+/* iOS zooms into any focused field under 16px. Every field is 16px on touch screens. */
+@media (pointer:coarse){
+  input,textarea,select,.fld,.addr,.search,.notes,.bench-in,#offer,.backup textarea{font-size:16px!important}
+  .addr{letter-spacing:-.01em}
+}
+
+/* The page never scrolls sideways, so a stray wide element cannot drag the whole UI off-centre (seen in the zoomed screenshots). */
+html,body{max-width:100%;overflow-x:clip}
+.shell{overflow-x:clip}
+
+/* Fixed bars get their own layer so they do not shimmer while a list scrolls under them on iOS. */
+.topbar,.play-bar,.tabbar,.lvl-bar{transform:translateZ(0)}
+
+/* Strata: chapters collapse in place. */
+.chapter-head{width:100%;text-align:left;scroll-margin-top:calc(var(--top) + 10px)}
+.chapter{scroll-margin-top:calc(var(--top) + 10px)}
+.chapter-head .chev{flex:none;color:var(--fog);transition:transform .2s ease}
+.chapter-head[aria-expanded=true] .chev{transform:rotate(180deg)}
+.chapter-head:active{background:var(--deep)}
+.chapter-body{animation:ch-in .18s ease-out}
+@keyframes ch-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.concept:active:not(.locked){background:var(--deep)}
+.rec:active,.descent:active{filter:brightness(.96)}
+
+/* Sheets: scrolling stays inside the sheet, never leaks to the page behind. */
+.sheet-body{overscroll-behavior:contain}
+.sheet-wrap{overscroll-behavior:contain}
+
+/* iPhone haptics overlays only exist on controls that never scroll (see haptics.js). */
+.hx{touch-action:pan-x pan-y}
+.hx-host{position:relative}
