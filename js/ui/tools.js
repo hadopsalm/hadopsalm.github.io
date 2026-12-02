@@ -21,7 +21,7 @@ export function openSource(browser) {
   function draw() {
     const term = q.value.trim().toLowerCase();
     const rows = [];
-    if (showHead) for (const [k, v] of Object.entries(r.res.headers)) rows.push(h('div.line.hdr', { onClick: () => pick(`${k}: ${v}`) }, h('i', '‹'), h('code', `${k}: ${v}`)));
+    if (showHead) for (const [k, v] of Object.entries(r.res.headers)) rows.push(h('div.line.hdr', { onClick: () => pick(`${k}: ${v}`) }, h('i', icon('chevron', 12)), h('code', `${k}: ${v}`)));
     lines.forEach((ln, i) => {
       if (term && !ln.toLowerCase().includes(term)) return;
       let content = ln || ' ';
@@ -56,7 +56,7 @@ export function openRequest(browser, net, sp, send, { held = false } = {}) {
   };
   for (const [k, v] of Object.entries(base.headers || {})) row(hdrs, hdrBox, k, v);
   for (const [k, v] of Object.entries(base.form || {})) row(form, formBox, k, v);
-  const presets = h('div.chips-row', ['User-Agent', 'Referer', 'X-Forwarded-For'].map((n) => h('button.chip-btn', { onClick: () => { const ex = hdrs.find((x) => x.kk.value.toLowerCase() === n.toLowerCase()); if (ex) ex.vv.focus(); else row(hdrs, hdrBox, n, '').vv.focus(); } }, '+ ' + n)));
+  const presets = h('div.chips-row', ['User-Agent', 'Referer', 'X-Forwarded-For'].map((n) => h('button.chip-btn', { onClick: () => { const ex = hdrs.find((x) => x.kk.value.toLowerCase() === n.toLowerCase()); if (ex) ex.vv.focus(); else row(hdrs, hdrBox, n, '').vv.focus(); } }, icon('plus', 12), n)));
   const seg = h('div.seg'), formWrap = h('div');
   const paint = () => {
     seg.replaceChildren(...['GET', 'POST'].map((m) => h('button', { 'aria-pressed': String(method === m), onClick: () => { method = m; paint(); } }, m)));
