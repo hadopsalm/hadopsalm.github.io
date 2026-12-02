@@ -1,6 +1,6 @@
 /* skills */
 .page-title{padding:22px 2px 6px}
-.page-title h1{font:italic 400 clamp(36px,11vw,46px)/1.05 var(--serif);margin-top:8px}
+.page-title h1{font:italic 400 clamp(36px,11vw,46px)/1.15 var(--serif);margin-top:8px}
 .page-title p{margin-top:8px;font-size:15px;line-height:1.5;color:var(--fog);max-width:40ch}
 .track{margin-top:26px}
 .track>header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
@@ -22,7 +22,7 @@
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
 .stat{padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--charcoal)}
 .stat small{display:block;font:500 9.5px var(--mono);letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
-.stat b{display:block;margin-top:8px;font:italic 400 32px/1 var(--serif)}
+.stat b{display:block;margin-top:8px;font:italic 400 32px/1.2 var(--serif)}
 .spark{display:block;width:100%;height:120px}
 .spark .grid{stroke:var(--line);stroke-width:1}.spark .path{fill:none;stroke:var(--bone);stroke-width:1.6;stroke-linejoin:round}.spark .area{fill:rgba(230,227,218,.06)}
 .history li{display:flex;align-items:center;gap:12px;padding:11px 14px;font-size:14px}
@@ -44,7 +44,7 @@
 
 /* done */
 .done-wrap{padding-top:28px}
-.done-wrap h1{font:italic 400 clamp(44px,14vw,60px)/1 var(--serif);margin:10px 0 12px}
+.done-wrap h1{font:italic 400 clamp(44px,14vw,60px)/1.12 var(--serif);margin:10px 0 12px}
 .arc li{display:flex;align-items:center;gap:12px;padding:13px 14px}
 .arc li+li{border-top:1px solid var(--line)}
 .arc .slotname{flex:none;width:62px;font:500 10px var(--mono);letter-spacing:.12em;color:var(--dim);text-transform:uppercase}
