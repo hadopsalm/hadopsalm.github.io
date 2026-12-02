@@ -34,3 +34,28 @@ export function lockZoom() {
   vv?.addEventListener('resize', reset);
   window.addEventListener('orientationchange', () => setTimeout(reset, 250));
 }
+
+/**
+ * Make a button usable while a text field is focused, WITHOUT dropping the keyboard.
+ *
+ * Why the keyboard used to vanish when a toolbar key was tapped (iPhone Safari):
+ *  - Cancelling `pointerdown` does not stop iOS moving focus: it blurs the field from the touch's synthesized mouse events.
+ *    Worse, a cancelled pointerdown suppresses `mousedown`, so the old `mousedown` guard never ran.
+ *  - Blurring the field is what lowers the keyboard.
+ * Fix: cancel the touch's `touchend` (this suppresses the synthesized mouse events and so the focus change) and fire the
+ * click ourselves, only if the finger barely moved, so swiping a scrollable key strip still scrolls. Mouse keeps the
+ * classic `mousedown` guard. `click: false` is for keys that handle pointer events themselves (the slide pad).
+ */
+export function keepFocus(btn, { click = true } = {}) {
+  let from = null;
+  btn.addEventListener('mousedown', (e) => e.preventDefault());
+  btn.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') e.preventDefault(); });
+  btn.addEventListener('touchstart', (e) => { const t = e.touches[0]; from = t ? { x: t.clientX, y: t.clientY } : null; }, { passive: true });
+  btn.addEventListener('touchend', (e) => {
+    const t = e.changedTouches[0], s = from; from = null;
+    if (e.cancelable) e.preventDefault();                       // no synthesized mousedown/click, so focus stays in the field
+    if (click && s && t && Math.hypot(t.clientX - s.x, t.clientY - s.y) < 10 && !btn.disabled) btn.click();
+  }, { passive: false });
+  btn.addEventListener('touchcancel', () => { from = null; }, { passive: true });
+  return btn;
+}
