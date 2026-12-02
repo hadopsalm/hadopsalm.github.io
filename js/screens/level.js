@@ -7,6 +7,7 @@ import { createBrowser } from '../ui/browser.js';
 import { openSheet, toast, closeSheet } from '../ui/sheet.js';
 import { openSource, openWire, openJar, openBench, openNotes, openHints, openRequest } from '../ui/tools.js';
 import { tap, buzz } from '../core/haptics.js';
+import { expandable, TOKENS } from '../ui/editor.js';
 
 const TOOLS = [['source', 'Source', openSource], ['wire', 'Wire', openWire], ['jar', 'Jar', openJar], ['bench', 'Bench', openBench], ['notes', 'Notes', openNotes], ['hint', 'Hints', openHints]];
 
@@ -24,22 +25,32 @@ export function mountLevel(root, id, nav) {
   });
 
   const offer = h('input#offer', { type: 'text', placeholder: isAlert ? (level.inject?.label || 'Payload') : 'Offer the key', autocapitalize: 'off', autocorrect: 'off', autocomplete: 'off', spellcheck: 'false', enterkeyhint: 'send', 'aria-label': isAlert ? 'Payload' : 'Key' });
-  const form = h('form.offer', { onSubmit: (e) => { e.preventDefault(); isAlert ? inject() : submit(); } }, offer, h('button.send', { type: 'submit', 'aria-label': isAlert ? 'Run payload' : 'Offer key' }, icon(isAlert ? 'arrow' : 'send', 20)));
+  const form = h('form.offer', { onSubmit: (e) => { e.preventDefault(); const r = attempt(offer.value); if (typeof r === 'string') toast(r); } }, offer, h('button.send', { type: 'submit', 'aria-label': isAlert ? 'Run payload' : 'Offer key' }, icon(isAlert ? 'arrow' : 'send', 20)));
 
-  function submit() {
-    const v = offer.value.trim(); if (!v) return;
-    if (checkKey(level, ctx, v)) { if (!done) { done = true; complete('key'); } else resultSheet(); }
-    else { buzz([30, 40, 30]); form.classList.remove('shake'); void form.offsetWidth; form.classList.add('shake'); toast('The dark does not answer.'); }
+  /** Returns true when accepted, or a short message to show when the dark does not answer. */
+  function submit(raw = offer.value) {
+    const v = raw.trim(); if (!v) return 'Type the key first.';
+    if (checkKey(level, ctx, v)) { if (!done) { done = true; complete('key'); } else resultSheet(); return true; }
+    buzz([30, 40, 30]); form.classList.remove('shake'); void form.offsetWidth; form.classList.add('shake');
+    return 'The dark does not answer.';
   }
-  function inject() {
-    const v = offer.value, spec = level.inject; if (!spec) return;
+  function inject(raw = offer.value) {
+    const v = raw, spec = level.inject; if (!spec) return true;
     tap(8);
     if (spec.kind === 'query') browser.nav({ method: 'GET', target: spec.path + '?' + new URLSearchParams({ [spec.name]: v }).toString() });
     else if (spec.kind === 'hash') browser.go('/#' + v);
     else if (spec.kind === 'form') browser.nav({ method: 'POST', target: spec.path, form: { [spec.name]: v } });
     offer.blur();
     toast(level.id === 'brine-4' ? 'Loaded. Now tap Continue in the page.' : 'Loaded');
+    return true;
   }
+  const attempt = (v) => (isAlert ? inject(v) : submit(v));
+  // Tapping the box on a phone opens the full-screen editor: roomy text, a symbol and cursor bar above the keyboard, the action pinned right.
+  expandable(offer, {
+    title: isAlert ? (level.inject?.label || 'Payload') : 'Offer the key', eyebrow: `${ch.name} · ${String(level.n).padStart(2, '0')}`,
+    hint: level.goal, actionLabel: isAlert ? 'Run' : 'Offer', actionIcon: isAlert ? 'arrow' : 'send',
+    tokens: isAlert ? TOKENS.payload : [], onCommit: (v) => attempt(v),
+  });
 
   function complete() {
     const rankBefore = rankOf(save().solved).index;
