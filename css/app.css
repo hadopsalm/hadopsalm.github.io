@@ -84,7 +84,8 @@ textarea.fld,.notes,.bench-in{height:auto;padding:10px;line-height:1.45;resize:v
 .rail-scroll{display:flex;gap:6px;height:100%;align-items:center;padding:0 8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .rail-scroll::-webkit-scrollbar{display:none}
 .rail button{flex:none;min-width:40px;height:36px;border-radius:9px;background:var(--charcoal);border:1px solid var(--line-strong);color:var(--bone);font:500 16px var(--mono)}
-.rail button:active{background:var(--bone);color:var(--void)}
+.rail button:active,.rail button.is-down{background:var(--bone);color:var(--void)}
+.rail,.rail button{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 
 /* sheets */
 .sheet{display:flex;flex-direction:column;max-height:calc(var(--vv-h) - var(--safe-t) - 16px);transition:transform .2s;border-radius:20px 20px 0 0}

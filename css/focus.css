@@ -19,18 +19,18 @@ html.fe-open,html.fe-open body{overflow:hidden;overscroll-behavior:none}
 .fe-peek code{font:13px/1.5 var(--mono);color:var(--bright);overflow-wrap:anywhere;max-height:84px;overflow:auto}
 .fe-acc{flex:none;display:flex;align-items:center;gap:8px;padding-bottom:var(--safe-b)}
 .kb .fe-acc{padding-bottom:0}
-.fe-keys{flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;padding:2px 18px 2px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x;
+.fe-keys{flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;padding:2px 18px 2px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:none;
   -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent)}
 .fe-keys::-webkit-scrollbar{display:none}
-.fk{flex:none;min-width:44px;height:44px;padding:0 10px;display:grid;place-items:center;border-radius:11px;background:var(--deep);border:1px solid var(--line-strong);color:var(--bone);font:500 17px var(--mono);touch-action:pan-x;transition:transform .08s,background .15s}
-.fk:active{transform:scale(.95);background:#1b2126}
+.fk{flex:none;min-width:44px;height:44px;padding:0 10px;display:grid;place-items:center;border-radius:11px;background:var(--deep);border:1px solid var(--line-strong);color:var(--bone);font:500 17px var(--mono);touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;transition:transform .08s,background .15s}
+.fk:active,.fk.is-down{transform:scale(.95);background:#1b2126}
 .fk.fk-w{display:flex;gap:6px;align-items:center;padding:0 13px;min-width:60px}
 .fk.accent{border-color:var(--silver)}
 .fk.fk-pad{border-style:dashed;color:var(--fog);touch-action:none}
 .fk .glyph{font:500 12px var(--mono);letter-spacing:.02em;white-space:nowrap}.fk .glyph.tok{font-size:13px}
 .fk svg{flex:none}
 .fe-run{flex:none;height:44px;padding:0 16px;border-radius:12px;display:flex;align-items:center;gap:7px;font:500 15px var(--sans);background:var(--bone);color:var(--void)}
-.fe-run:active{transform:scale(.97)}
+.fe-run:active,.fe-run.is-down{transform:scale(.97)}
 .fe.shake{animation:shake .32s}
 .toast{z-index:170!important}
 /* a field that opens the editor: a hint that it is tappable */
