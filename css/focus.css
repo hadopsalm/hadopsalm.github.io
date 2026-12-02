@@ -6,7 +6,7 @@ html.fe-open,html.fe-open body{overflow:hidden;overscroll-behavior:none}
 .fe-bar{flex:none;display:flex;align-items:center;gap:10px;min-height:44px}
 .fe-done{flex:none;display:flex;align-items:center;gap:4px;height:40px;padding:0 14px 0 8px;border-radius:12px;background:var(--deep);color:var(--bone);font:500 14px var(--sans)}
 .fe-title{flex:1;min-width:0}.fe-title .eyebrow{font-size:9.5px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fe-title h2{font:italic 400 22px/1.1 var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fe-title h2{font:italic 400 22px/1.3 var(--serif);padding-bottom:.08em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fe-count{flex:none;font:500 11px var(--mono);color:var(--dim)}
 .fe-hint{flex:none;margin:0 2px;padding:8px 10px;border-radius:10px;background:var(--charcoal);border:1px solid var(--line);font-size:13.5px;line-height:1.4;color:var(--fog)}
 .fe-body{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;overflow:auto;-webkit-overflow-scrolling:touch}
@@ -24,9 +24,9 @@ html.fe-open,html.fe-open body{overflow:hidden;overscroll-behavior:none}
 .fe-keys::-webkit-scrollbar{display:none}
 .fk{flex:none;min-width:44px;height:44px;padding:0 10px;display:grid;place-items:center;border-radius:11px;background:var(--deep);border:1px solid var(--line-strong);color:var(--bone);font:500 17px var(--mono);touch-action:pan-x;transition:transform .08s,background .15s}
 .fk:active{transform:scale(.95);background:#1b2126}
-.fk.wide{display:flex;gap:6px;align-items:center;padding:0 13px;min-width:60px}
+.fk.fk-w{display:flex;gap:6px;align-items:center;padding:0 13px;min-width:60px}
 .fk.accent{border-color:var(--silver)}
-.fk.pad{border-style:dashed;color:var(--fog);touch-action:none}
+.fk.fk-pad{border-style:dashed;color:var(--fog);touch-action:none}
 .fk .glyph{font:500 12px var(--mono);letter-spacing:.02em;white-space:nowrap}.fk .glyph.tok{font-size:13px}
 .fk svg{flex:none}
 .fe-run{flex:none;height:44px;padding:0 16px;border-radius:12px;display:flex;align-items:center;gap:7px;font:500 15px var(--sans);background:var(--bone);color:var(--void)}

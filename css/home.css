@@ -1,7 +1,7 @@
 .home{padding-top:22px}
 .rank{padding:20px 18px 18px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,var(--charcoal),var(--void));position:relative;overflow:hidden}
 .rank::before{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(201,207,210,.10),transparent 65%);pointer-events:none}
-.rank-name{font:italic 400 clamp(40px,12vw,54px)/1 var(--serif);letter-spacing:-.01em;margin:8px 0 2px}
+.rank-name{font:italic 400 clamp(40px,12vw,54px)/1.12 var(--serif);letter-spacing:-.01em;margin:8px 0 2px}
 .rank-sub{font:500 12px var(--mono);letter-spacing:.06em;color:var(--fog)}
 .rank-sub b{color:var(--bone);font-weight:500}
 .rank .meter{margin-top:16px}
@@ -12,7 +12,7 @@
 
 .descent{display:block;width:100%;text-align:left;padding:18px;margin-top:12px;border-radius:18px;background:var(--bone);color:var(--void)}
 .descent .eyebrow{color:#4a5155}
-.descent h2{font:italic 400 30px/1.1 var(--serif);margin:6px 0 4px}
+.descent h2{font:italic 400 30px/1.22 var(--serif);margin:6px 0 4px}
 .descent p{font-size:14.5px;line-height:1.45;color:#2b3135}
 .descent-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px}
 .descent-meta{display:flex;gap:14px;font:500 11px var(--mono);letter-spacing:.04em;color:#3a4247}
@@ -41,7 +41,7 @@
 .track-row{display:grid;grid-template-columns:104px 1fr 38px;align-items:center;gap:12px;font:500 12px var(--mono);color:var(--fog)}
 .track-row span:last-child{text-align:right;color:var(--dim)}
 .start-card{padding:calc(var(--safe-t) + var(--lift) + 24px) 6px 0}
-.start-card h1{font:italic 400 clamp(40px,12vw,52px)/1.02 var(--serif);margin:10px 0 14px}
+.start-card h1{font:italic 400 clamp(40px,12vw,52px)/1.12 var(--serif);margin:10px 0 14px}
 .start-card p{font-size:16px;line-height:1.55;color:var(--fog);max-width:34ch}
 .choice{display:block;width:100%;text-align:left;padding:16px;margin-top:12px;border:1px solid var(--line-strong);border-radius:14px;background:var(--charcoal)}
 .choice:active{background:var(--deep)}
