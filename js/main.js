@@ -66,5 +66,7 @@ window.addEventListener('hashchange', route);
 route();
 
 if ('serviceWorker' in navigator && document.querySelector('meta[name=build]')?.content === 'prod') {
-  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => { /* non-fatal */ }));
+  const had = !!navigator.serviceWorker.controller; let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !reloaded) { reloaded = true; location.reload(); } });   // a new deploy: pick it up straight away
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((r) => r.update()).catch(() => { /* non-fatal */ }));
 }
