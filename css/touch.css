@@ -4,7 +4,7 @@
 html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 a,button,summary,[role=button]{touch-action:manipulation}
 /* Cards you drag to scroll must never start a long-press preview or text selection. */
-a,.rec,.descent,.concept,.chapter-head,.tab,.chip,.tool,.chip-btn,.wire-head,.sweep-row,.hint{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+a,.rec,.descent,.concept,.chapter-head,.tab,.chip,.tool,.chip-btn,.snip-load,.snip-more,.wire-head,.sweep-row,.hint{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .line,.line code,pre,code,.res-text,input,textarea{-webkit-user-select:text;user-select:text}
 a{-webkit-user-drag:none}
 
