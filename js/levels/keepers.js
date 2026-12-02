@@ -57,7 +57,7 @@ export default [
       if (from.startsWith(ok)) return kp(4, `<p class="ok">Access granted. The key is <b>${ctx.key}</b></p>`);
       return kp(4, `<p class="bad">Access disallowed. You are visiting from <code>${esc(from || 'nowhere')}</code> while authorised users should come only from <code>${ok}</code></p>`);
     },
-    hints: ['The server checks where you came from.', 'Browsers announce the previous page in a header called Referer.', 'Wire → Craft request. Add the header Referer with the address shown. Send.'],
+    hints: ['The server checks where you came from.', 'Browsers announce the previous page in a header called Referer.', 'Open Wire, then Craft request. Add the header Referer with the address shown. Send.'],
     debrief: { title: 'Trusting the Referer', text: 'The Referer header is supplied by the client and can be set to anything. Never use it as proof of identity or permission.' },
     proof: async (net, ctx) => (await net.get('/', { headers: { referer: 'https://k5.keepers.hadopsalm.invalid/' } })).final.res.body.match(/<b>([^<]+)</)[1],
   }),
@@ -113,7 +113,7 @@ export default [
       if (ua.includes('HadalBot/1.0')) return kp(8, `<p class="ok">Welcome, HadalBot. The key is <b>${ctx.key}</b></p>`);
       return kp(8, `<p class="bad">Only the official <code>HadalBot/1.0</code> client may enter.</p><p class="dim small">Your browser says:</p><pre>${esc(ua)}</pre>`);
     },
-    hints: ['The server reads how you introduce yourself.', 'That is the User-Agent header.', 'Wire → Craft request. Set User-Agent to HadalBot/1.0 and send.'],
+    hints: ['The server reads how you introduce yourself.', 'That is the User-Agent header.', 'Open Wire, then Craft request. Set User-Agent to HadalBot/1.0 and send.'],
     debrief: { title: 'User-Agent is a claim', text: 'Clients describe themselves in a header they fully control. Treat it as a hint for analytics, never as authentication.' },
     proof: async (net) => (await net.get('/', { headers: { 'user-agent': 'HadalBot/1.0' } })).final.res.body.match(/<b>([^<]+)</)[1],
   }),
