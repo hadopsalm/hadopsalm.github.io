@@ -25,7 +25,7 @@ export function mountLevel(root, id, nav) {
   });
 
   const offer = h('input#offer', { type: 'text', placeholder: isAlert ? (level.inject?.label || 'Payload') : 'Offer the key', autocapitalize: 'off', autocorrect: 'off', autocomplete: 'off', spellcheck: 'false', enterkeyhint: 'send', 'aria-label': isAlert ? 'Payload' : 'Key' });
-  const form = h('form.offer', { onSubmit: (e) => { e.preventDefault(); const r = attempt(offer.value); if (typeof r === 'string') toast(r); } }, offer, h('button.send', { type: 'submit', 'aria-label': isAlert ? 'Run payload' : 'Offer key' }, icon(isAlert ? 'arrow' : 'send', 20)));
+  const form = h('form.offer', { onSubmit: (e) => { e.preventDefault(); const r = attempt(offer.value); if (typeof r === 'string') toast(r); } }, offer, h('button.send', { type: 'submit', 'aria-label': isAlert ? 'Run payload' : 'Offer key' }, icon(isAlert ? 'arrow' : 'send', 20, 2.1)));
 
   /** Returns true when accepted, or a short message to show when the dark does not answer. */
   function submit(raw = offer.value) {
