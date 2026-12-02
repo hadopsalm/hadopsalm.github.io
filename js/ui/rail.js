@@ -1,7 +1,7 @@
 import { h } from '../core/h.js';
 import { tap } from '../core/haptics.js';
 import { kbOpen } from '../core/viewport.js';
-import { touchDeck, key } from '../core/touch.js';
+import { keepFocus } from '../core/touch.js';
 
 const GLYPHS = ['<', '>', '/', '"', "'", '=', '(', ')', ';', ':', '{', '}', '[', ']', '#', '?', '&', '%', '-', '_', '.', ',', '\\', '|', '`', '*', '+', '@', '!', '$', '~', '^'];
 const TEXTY = /^(text|search|url|email|tel|password|)$/;
@@ -29,10 +29,11 @@ export function resetRail() { frameInsert = null; sync(true); }
 export function mountRail() {
   let target = null, raf = 0;
   const rail = h('div.rail.no-rail', { hidden: true, role: 'toolbar', 'aria-label': 'Symbols' },
-    h('div.rail-scroll', { 'data-scroll': '' }, GLYPHS.map((g) => key(h('button', {
-      type: 'button', 'aria-label': `insert ${g}`, 'data-nohx': '', tabindex: '-1',
-    }, g), { run: () => insert(g), down: () => { touchedAt = Date.now(); }, repeat: true }))));
-  touchDeck(rail);   // touchstart is cancelled so the focused field (also one inside the level iframe) keeps its keyboard
+    h('div.rail-scroll', GLYPHS.map((g) => keepFocus(h('button', {
+      type: 'button', 'aria-label': `insert ${g}`, 'data-nohx': '',
+      onPointerdown: () => { touchedAt = Date.now(); },
+      onClick: () => insert(g),
+    }, g)))));
 
   function insert(g) {
     tap(4);
