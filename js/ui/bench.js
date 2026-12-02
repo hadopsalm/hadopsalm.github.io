@@ -14,7 +14,8 @@ export function createBench({ initial = '' } = {}) {
     peek: (v) => { if (mode !== 'decode' || !v.trim()) return null; const r = runAll(v, 'decode').find((x) => x.score >= LIKELY); return r ? `${r.label}: ${r.text.slice(0, 240)}` : null; },
   });
   const results = h('div.bench-out');
-  const pocket = h('div.chips-row');
+  const pocket = h('div.pocket');
+  const openSnips = new Set();
   const seg = h('div.seg', { role: 'group', 'aria-label': 'Mode' });
   const setMode = (m) => { mode = m; draw(); };
   const segBtn = (m, label) => h('button', { 'aria-pressed': String(mode === m), onClick: () => setMode(m) }, label);
@@ -29,7 +30,13 @@ export function createBench({ initial = '' } = {}) {
   }
   function draw() {
     seg.replaceChildren(segBtn('decode', 'Decode'), segBtn('encode', 'Encode'));
-    pocket.replaceChildren(...save().pocket.slice(0, 8).map((p) => h('button.chip-btn', { title: p, onClick: () => { input.value = p; draw(); } }, p.replace(/\s+/g, ' ').slice(0, 80))));
+    const saved = save().pocket.slice(0, 8);
+    pocket.replaceChildren(...(saved.length ? [h('span.eyebrow', 'Saved')] : []), ...saved.map((p) => {
+      const long = p.length > 90, open = long && openSnips.has(p);
+      return h('div.snip' + (open ? '.open' : ''),
+        h('button.snip-load', { 'aria-label': 'Load saved snippet into input', onClick: () => { tap(); input.value = p; draw(); input.scrollIntoView({ block: 'nearest' }); } }, h('span', p)),
+        long && h('button.snip-more', { 'aria-expanded': String(open), 'aria-label': open ? 'Collapse snippet' : 'Show full snippet', onClick: () => { tap(); if (open) openSnips.delete(p); else openSnips.add(p); draw(); } }, icon(open ? 'up' : 'down', 16)));
+    }));
     const t = input.value; results.replaceChildren();
     if (!t.trim()) { results.append(h('p.muted.small', 'Results appear here. Try pasting a line from the Source tool.')); return; }
     const list = runAll(t, mode);
