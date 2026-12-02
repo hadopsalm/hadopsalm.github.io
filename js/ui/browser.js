@@ -4,6 +4,7 @@ import { parseTarget, formatTarget, renderDoc } from '../net/vnet.js';
 import { inject } from '../net/runtime.js';
 import { tap } from '../core/haptics.js';
 import { toast } from './sheet.js';
+import { setFrameTarget, railBusy } from './rail.js';
 
 const statusClass = (s) => (s >= 500 || s >= 400 ? 'bad' : s >= 300 ? 'warn' : 'ok');
 
@@ -42,7 +43,7 @@ export function createBrowser({ level, net, onAlert, onLoad, onHold }) {
     const r = await net.fetch(sp);
     S.last = r.final; S.url = r.url;
     if (push) { S.hist = S.hist.slice(0, S.idx + 1); S.hist.push({ ...sp, shown: r.url }); S.idx = S.hist.length - 1; }
-    S.title = ''; paintBar();
+    S.title = ''; paintBar(); setFrameTarget(null);
     iframe.srcdoc = inject(renderDoc(r.final.res), { nonce, vloc: { path: r.url.path, query: r.url.query, hash: r.url.hash || '', host: net.host, href: full(r.url) } });
     onLoad?.(r);
     return r;
@@ -69,6 +70,8 @@ export function createBrowser({ level, net, onAlert, onLoad, onHold }) {
     if (e.source !== iframe.contentWindow) return;
     const m = e.data; if (!m || m.n !== nonce) return;
     if (m.t === 'ready') { S.title = m.d.title || ''; paintBar(); el.classList.remove('loading'); applyLantern(); applyLens(); }
+    else if (m.t === 'focus') setFrameTarget((g) => iframe.contentWindow?.postMessage({ n: nonce, t: 'insert', v: g }, '*'));
+    else if (m.t === 'blur') { if (!railBusy()) setFrameTarget(null); }
     else if (m.t === 'alert') onAlert?.(m.d);
     else if (m.t === 'nav') {
       const d = m.d; let u;
@@ -119,6 +122,6 @@ export function createBrowser({ level, net, onAlert, onLoad, onHold }) {
     setHold(v) { S.hold = !!v; paintHold(); }, get hold() { return S.hold; },
     get last() { return S.last; }, get url() { return S.url; }, get title() { return S.title; },
     toggleLens, focusAddr: () => addr.focus(),
-    destroy() { window.removeEventListener('message', onMessage); iframe.srcdoc = ''; },
+    destroy() { window.removeEventListener('message', onMessage); setFrameTarget(null); iframe.srcdoc = ''; },
   };
 }
