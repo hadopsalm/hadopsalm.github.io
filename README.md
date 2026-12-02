@@ -28,7 +28,9 @@ Inspired by the *kinds* of challenges found in Notpron, OverTheWire Natas, Googl
 - **Wire**: every request and redirect hop with headers. **Hold** pauses a form or link so you can edit it before it is sent. **Craft request** builds one from scratch (method, path, headers, form body).
 - **Jar**: edit cookies by touch.
 - **Bench**: paste anything and see Base64, hex, binary, URL, ROT13/47, Atbash, Morse, char codes, reverse and a 25-shift Caesar sweep at once, with a "likely" marker. Chain results with *Use as input*.
-- **Glyph rail**: a strip of `< > / " ' = ( ) ; { }` that floats above the keyboard, because phone keyboards bury them.
+- **Glyph rail**: a strip of `< > / " ' = ( ) ; { }` that floats above the keyboard, because phone keyboards bury them. It also types into text fields inside level pages, and only shows while a real keyboard is up.
+- **Expanded typing**: tap the key box, request fields, cookies, notes or the Bench and a full screen editor opens above the keyboard with a cursor pad, word jumps, undo, symbols and tokens, and the action pinned right (switch it off in Record).
+- **Touch hygiene**: no pinch or double-tap zoom in the shell, 16px fields (no iOS focus zoom), haptic overlays only on controls that never scroll, in-place Strata chapters, scroll memory per tab.
 - Three hints per level (never penalised), a debrief after every level explaining the real-world lesson and the fix, haptics, offline PWA, safe areas, keyboard-aware layout.
 
 ## Safety model
