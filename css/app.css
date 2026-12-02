@@ -112,7 +112,7 @@ textarea.fld,.notes,.bench-in{height:auto;padding:10px;line-height:1.45;resize:v
 .line i{font-style:normal;text-align:right;color:var(--ash);user-select:none}
 .line code{white-space:pre-wrap;overflow-wrap:anywhere}.src.nowrap .line code{white-space:pre;overflow-wrap:normal;overflow-x:auto}
 .line.hdr code{color:var(--warn)}mark{background:var(--bone);color:var(--void);border-radius:3px;padding:0 1px}
-.chip-btn{height:30px;padding:0 11px;border-radius:99px;border:1px solid var(--line-strong);font:500 11.5px var(--mono);color:var(--fog);max-width:min(80vw,300px);height:auto;min-height:30px;padding-top:6px;padding-bottom:6px;text-align:left;line-height:1.35;white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.chip-btn{display:inline-flex;align-items:center;flex:none;height:30px;max-width:min(72vw,260px);padding:0 12px;border-radius:99px;border:1px solid var(--line-strong);font:500 11.5px var(--mono);color:var(--fog);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
 .chips-row{display:flex;gap:6px;overflow-x:auto;margin:10px 0;scrollbar-width:none;padding-bottom:2px}.chips-row::-webkit-scrollbar{display:none}
 
 /* wire, jar, request */
