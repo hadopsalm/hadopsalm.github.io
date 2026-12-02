@@ -84,6 +84,7 @@ export function openWire(browser, net, level) {
     const hold = h('button.switch', { role: 'switch', 'aria-checked': String(browser.hold), 'aria-label': 'Hold requests', onClick: () => { browser.setHold(!browser.hold); tap(); draw(); } });
     const rows = [...net.log].reverse().map((e) => {
       const d = h('div.wire-detail', { hidden: true },
+        h('div.eyebrow.sp', 'Request'), h('pre', `${e.req.method} ${e.req.url}`),
         h('div.eyebrow.sp', 'Response headers'), h('pre', Object.entries(e.res.headers).map(([k, v]) => `${k}: ${v}`).join('\n')),
         h('div.eyebrow.sp', 'Request headers'), h('pre', Object.entries(e.req.headers).map(([k, v]) => `${k}: ${v}`).join('\n')),
         Object.keys(e.req.form).length ? [h('div.eyebrow.sp', 'Form'), h('pre', Object.entries(e.req.form).map(([k, v]) => `${k}=${v}`).join('\n'))] : null);
