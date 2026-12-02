@@ -30,6 +30,7 @@ const P = {
   selectAll: 'M4 4h16v16H4zM8 9h8M8 12h8M8 15h5', paste: 'M9 4h6v3H9zM7 5.5H5v15h14v-15h-2',
   share: 'M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1', squarePlus: 'M4 4h16v16H4zM12 8v8M8 12h8',
   expand: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',
+  brackets: 'M8 4H6v16h2M16 4h2v16h-2',
 };
 export const ico = (name, size = 20, stroke = 1.6) =>
   `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${stroke}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="flex:none"><path d="${P[name] || P.sparkle}"/></svg>`;
