@@ -7,7 +7,7 @@ let state;
 const randSeed = () => { const a = new Uint32Array(3); (crypto || window.crypto).getRandomValues(a); return [...a].map((x) => x.toString(36)).join(''); };
 export const fresh = () => ({
   v: 1, seed: randSeed(), created: Date.now(), solved: {}, hints: {}, notes: { _: '' }, pocket: [],
-  seenIntro: false, seenTour: false, settings: { haptics: true, fontSize: 16 },
+  seenIntro: false, seenTour: false, settings: { haptics: true, fontSize: 16, expand: true },
 });
 
 function load() {

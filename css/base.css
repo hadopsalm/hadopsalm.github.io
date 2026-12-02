@@ -1,5 +1,5 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{background:var(--void);scrollbar-width:thin;scrollbar-color:var(--ash) transparent}
+html{background:var(--void);scrollbar-width:thin;scrollbar-color:var(--ash) transparent;touch-action:pan-x pan-y}
 body{margin:0;min-height:100dvh;overscroll-behavior-y:none;background:var(--void)}
 body.no-scroll{overflow:hidden}
 h1,h2,h3,p,ul,ol{margin:0}ul,ol{padding:0;list-style:none}

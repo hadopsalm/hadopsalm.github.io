@@ -24,6 +24,12 @@ const P = {
   sparkle: 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z',
   flame: 'M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 .3 1.5 1 2 2 2 0-3-1-5 1-8z',
   swap: 'M4 8h13l-3-3M20 16H7l3 3',
+  undo: 'M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3', redo: 'm15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3',
+  left: 'M19 12H5M11 6l-6 6 6 6', pad: 'M12 3v18M3 12h18M12 3 9.5 5.5M12 3l2.5 2.5M12 21l-2.5-2.5M12 21l2.5-2.5M3 12l2.5-2.5M3 12l2.5 2.5M21 12l-2.5-2.5M21 12l-2.5 2.5',
+  lineStart: 'M5 5v14M10 12h10M14 8l-4 4 4 4', lineEnd: 'M19 5v14M14 12H4M10 8l4 4-4 4',
+  selectAll: 'M4 4h16v16H4zM8 9h8M8 12h8M8 15h5', paste: 'M9 4h6v3H9zM7 5.5H5v15h14v-15h-2',
+  share: 'M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1', squarePlus: 'M4 4h16v16H4zM12 8v8M8 12h8',
+  expand: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',
 };
 export const ico = (name, size = 20, stroke = 1.6) =>
   `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${stroke}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="flex:none"><path d="${P[name] || P.sparkle}"/></svg>`;

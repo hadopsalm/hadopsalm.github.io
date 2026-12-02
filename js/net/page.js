@@ -2,7 +2,7 @@
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const CSS = `:root{color-scheme:dark}*{box-sizing:border-box}
-html{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:#0d1013;color:#e6e3da;font:16px/1.6 system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-text-size-adjust:100%}
+html{touch-action:pan-x pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:#0d1013;color:#e6e3da;font:16px/1.6 system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-text-size-adjust:100%}
 body{margin:0 auto;padding:22px 18px 44px;max-width:640px}
 h1,h2,h3{font:italic 400 30px/1.15 'Cormorant Garamond',Georgia,serif;margin:.2em 0 .5em;letter-spacing:-.005em}h2{font-size:24px}h3{font-size:20px}
 a{color:#c9cfd2;text-underline-offset:3px}p{margin:.6em 0}
@@ -19,6 +19,6 @@ body[data-t=drift]{text-align:center;padding-top:44px}body[data-t=drift] h1{font
 body[data-t=relay] h1{font:600 15px ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase;border-bottom:1px solid #232a30;padding-bottom:10px}`;
 
 export function doc({ title = 'Untitled', body = '', head = '', theme = 'plain' } = {}) {
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><style>${CSS}</style>${head}</head><body data-t="${theme}">${body}</body></html>`;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>${esc(title)}</title><style>${CSS}</style>${head}</head><body data-t="${theme}">${body}</body></html>`;
 }
 export const notFound = (path) => ({ status: 404, body: doc({ title: '404 · nothing here', theme: 'plain', body: `<p class="eyebrow">404</p><h1>Only the sea.</h1><p class="dim">No page lives at <code>${esc(path)}</code>.</p>` }) });

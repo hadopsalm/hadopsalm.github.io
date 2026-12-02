@@ -4,11 +4,15 @@ import { runAll, caesarSweep, LIKELY } from '../core/ciphers.js';
 import { get as save } from '../core/store.js';
 import { toast } from './sheet.js';
 import { tap } from '../core/haptics.js';
+import { expandable } from './editor.js';
 
 /** The Bench: paste anything, see every plausible transform at once. Tap Use to chain results. */
 export function createBench({ initial = '' } = {}) {
   let mode = 'decode', timer = 0, sweepOpen = false;
-  const input = h('textarea.bench-in', { rows: '3', placeholder: 'Paste or type here…', autocapitalize: 'off', autocomplete: 'off', autocorrect: 'off', spellcheck: 'false', 'aria-label': 'Bench input', value: initial });
+  const input = expandable(h('textarea.bench-in', { rows: '3', placeholder: 'Paste or type here…', autocapitalize: 'off', autocomplete: 'off', autocorrect: 'off', spellcheck: 'false', 'aria-label': 'Bench input', value: initial }), {
+    title: () => (mode === 'decode' ? 'Decode' : 'Encode'), eyebrow: 'Bench', multiline: true, peekLabel: 'Likely decode',
+    peek: (v) => { if (mode !== 'decode' || !v.trim()) return null; const r = runAll(v, 'decode').find((x) => x.score >= LIKELY); return r ? `${r.label}: ${r.text.slice(0, 240)}` : null; },
+  });
   const results = h('div.bench-out');
   const pocket = h('div.chips-row');
   const seg = h('div.seg', { role: 'group', 'aria-label': 'Mode' });
