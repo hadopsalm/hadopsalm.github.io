@@ -1,9 +1,12 @@
 import { h } from './core/h.js';
 import { icon, logo } from './core/icons.js';
-import { get as save, update, subscribe } from './core/store.js';
+import { get as save, update } from './core/store.js';
 import { setHaptics, mountIosHaptics } from './core/haptics.js';
 import { trackViewport } from './core/viewport.js';
-import { mountRail } from './ui/rail.js';
+import { lockZoom } from './core/touch.js';
+import { mountRail, resetRail } from './ui/rail.js';
+import { closeEditor } from './ui/editor.js';
+import { mountInstallHint, hideInstallHint } from './ui/install.js';
 import { mountHome, mountIntro } from './screens/home.js';
 import { mountStrata } from './screens/strata.js';
 import { mountBench } from './screens/benchscreen.js';
@@ -18,12 +21,19 @@ const nav = (hash) => { location.hash = hash; };
 
 const app = document.getElementById('app');
 let cleanup = () => {};
+let lastTab = null;            // the tab on screen right now (null in play / intro)
+const scrollMem = {};          // per tab: where you were, so coming back from a level does not throw you to the top
 
 function route() {
+  // Leaving a tab: remember its scroll. Safari never fires focusout for a field that is removed, so end focus ourselves.
+  if (lastTab) scrollMem[lastTab] = window.scrollY;
+  const fromPlay = document.documentElement.classList.contains('in-play');
+  closeEditor(); document.activeElement?.blur?.(); resetRail(); hideInstallHint();
   cleanup(); closeSheet(); cleanup = () => {};
   const [, a, b] = (location.hash || '#/').split('/'), s = save();
   const shell = h('main.shell');
   const view = h('div.view');
+  lastTab = null;
   if (!s.seenIntro) {
     shell.dataset.view = 'start'; shell.append(view); app.replaceChildren(shell);
     cleanup = mountIntro(view, () => { update((x) => { x.seenIntro = true; }); nav('#/'); route(); });
@@ -39,12 +49,16 @@ function route() {
     h('nav.tabbar', { 'aria-label': 'Main' }, TABS.map(([id, label, ic, href]) => h('a.tab', { href, 'aria-current': id === tab ? 'page' : null }, icon(ic, 22), h('span', label)))));
   app.replaceChildren(shell);
   document.title = TITLE[tab];
-  window.scrollTo(0, 0);
   cleanup = tab === 'strata' ? mountStrata(view, b) : tab === 'bench' ? mountBench(view) : tab === 'record' ? mountRecord(view, nav) : mountHome(view);
+  lastTab = tab;
+  // Same tab again after a level: restore. A different tab, or a fresh visit: start at the top. A Strata deep link scrolls itself.
+  if (!(tab === 'strata' && b)) window.scrollTo(0, fromPlay ? (scrollMem[tab] || 0) : 0);
+  mountInstallHint();
 }
 
 setHaptics(save().settings.haptics);
 document.documentElement.style.setProperty('--fs', save().settings.fontSize + 'px');
+lockZoom();
 trackViewport();
 mountRail();
 mountIosHaptics();
