@@ -7,6 +7,7 @@ import { tap } from '../core/haptics.js';
 import { get as save, subscribe } from '../core/store.js';
 import { resetRail } from './rail.js';
 import { toast } from './sheet.js';
+import { keepFocus } from '../core/touch.js';
 
 const SYMBOLS = ['=', '(', ')', ':', '"', "'", '<', '>', '/', '{', '}', '[', ']', ';', ',', '.', '?', '&', '%', '#', '-', '_', '+', '*', '!', '$', '|', '\\', '@', '~', '^', '`'];
 /** Fragments, not answers: they save typing without solving anything for you. */
@@ -91,21 +92,20 @@ export function openEditor({ el = null, title = 'Edit', eyebrow = '', value, mul
     let hold = 0, loop = 0, repeated = false;
     const stop = () => { clearTimeout(hold); clearInterval(loop); };
     const go = () => { tap(3); run(); };
-    return h('button.fk' + (wide ? '.fk-w' : '') + (accent ? '.accent' : ''), {
+    return keepFocus(h('button.fk' + (wide ? '.fk-w' : '') + (accent ? '.accent' : ''), {
       type: 'button', 'aria-label': aria, title: aria, 'data-nohx': '',
-      onPointerdown: (e) => { e.preventDefault(); repeated = false; if (repeat) hold = setTimeout(() => { repeated = true; go(); loop = setInterval(go, 70); }, 380); },
-      onMousedown: (e) => e.preventDefault(),
+      onPointerdown: () => { repeated = false; if (repeat) hold = setTimeout(() => { repeated = true; go(); loop = setInterval(go, 70); }, 380); },
       onPointerup: stop, onPointerleave: stop, onPointercancel: stop, onContextmenu: (e) => e.preventDefault(),
       onClick: () => { if (repeated) { repeated = false; return; } go(); },
-    }, children);
+    }, children));
   }
   const glyph = (t) => h('span.glyph', t);
   /** Slide a finger across to move the caret, like the iOS space bar. */
   function PadKey() {
     let s = null; const SX = 11, SY = 26;
-    return h('button.fk.fk-w.fk-pad', {
+    return keepFocus(h('button.fk.fk-w.fk-pad', {
       type: 'button', 'aria-label': 'Cursor pad: slide to move the caret', title: 'Slide to move the caret', 'data-nohx': '',
-      onPointerdown: (e) => { e.preventDefault(); e.currentTarget.setPointerCapture?.(e.pointerId); s = { x: e.clientX, y: e.clientY, sx: 0, sy: 0 }; },
+      onPointerdown: (e) => { e.currentTarget.setPointerCapture?.(e.pointerId); s = { x: e.clientX, y: e.clientY, sx: 0, sy: 0 }; },
       onPointermove: (e) => {
         if (!s) return;
         const dx = Math.trunc((e.clientX - s.x) / SX) - s.sx, dy = Math.trunc((e.clientY - s.y) / SY) - s.sy;
@@ -114,7 +114,7 @@ export function openEditor({ el = null, title = 'Edit', eyebrow = '', value, mul
         if (dx || dy) { tap(3); s.sx += dx; s.sy += dy; }
       },
       onPointerup: () => { s = null; }, onPointercancel: () => { s = null; }, onContextmenu: (e) => e.preventDefault(),
-    }, icon('pad', 20), glyph('slide'));
+    }, icon('pad', 20), glyph('slide')), { click: false });
   }
   const keys = h('div.fe-keys', { role: 'toolbar' });
   function paintKeys() {
@@ -138,7 +138,7 @@ export function openEditor({ el = null, title = 'Edit', eyebrow = '', value, mul
   }
 
   /* ---- chrome ---- */
-  const run = onCommit ? h('button.fe-run', { type: 'button', 'data-nohx': '', onPointerdown: (e) => e.preventDefault(), onMousedown: (e) => e.preventDefault(), onClick: () => commit() }, actionLabel || 'Send', icon(actionIcon, 18, 2)) : null;
+  const run = onCommit ? keepFocus(h('button.fe-run', { type: 'button', 'data-nohx': '', onClick: () => commit() }, actionLabel || 'Send', icon(actionIcon, 18, 2))) : null;
   const bar = h('header.fe-bar',
     h('button.fe-done', { type: 'button', onClick: () => api.close() }, icon('down', 18), 'Done'),
     h('div.fe-title', eyebrow && h('div.eyebrow', eyebrow), h('h2', title)),
@@ -164,6 +164,11 @@ export function openEditor({ el = null, title = 'Edit', eyebrow = '', value, mul
   ta.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && !e.shiftKey && !multiline && !e.isComposing) { e.preventDefault(); commit(); }
   });
+  /* Safety net: if a toolbar press ever still blurs the field, put the caret straight back so the keyboard stays up. */
+  let pressedAt = 0;
+  const pressing = (e) => { if (e.target.closest?.('.fe-acc')) pressedAt = Date.now(); };
+  root.addEventListener('touchstart', pressing, { passive: true }); root.addEventListener('pointerdown', pressing);
+  ta.addEventListener('blur', () => { if (!closed && Date.now() - pressedAt < 700) { const p = ta.selectionStart; ta.focus({ preventScroll: true }); caret(p, ta.selectionEnd); } });
   const onKey = (e) => { if (e.key === 'Escape') api.close(); };
   const onKb = () => requestAnimationFrame(fit);
 

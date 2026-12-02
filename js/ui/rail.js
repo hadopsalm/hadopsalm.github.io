@@ -1,6 +1,7 @@
 import { h } from '../core/h.js';
 import { tap } from '../core/haptics.js';
 import { kbOpen } from '../core/viewport.js';
+import { keepFocus } from '../core/touch.js';
 
 const GLYPHS = ['<', '>', '/', '"', "'", '=', '(', ')', ';', ':', '{', '}', '[', ']', '#', '?', '&', '%', '-', '_', '.', ',', '\\', '|', '`', '*', '+', '@', '!', '$', '~', '^'];
 const TEXTY = /^(text|search|url|email|tel|password|)$/;
@@ -28,11 +29,11 @@ export function resetRail() { frameInsert = null; sync(true); }
 export function mountRail() {
   let target = null, raf = 0;
   const rail = h('div.rail.no-rail', { hidden: true, role: 'toolbar', 'aria-label': 'Symbols' },
-    h('div.rail-scroll', GLYPHS.map((g) => h('button', {
+    h('div.rail-scroll', GLYPHS.map((g) => keepFocus(h('button', {
       type: 'button', 'aria-label': `insert ${g}`, 'data-nohx': '',
-      onPointerdown: (e) => { touchedAt = Date.now(); e.preventDefault(); }, onMousedown: (e) => { e.preventDefault(); },
+      onPointerdown: () => { touchedAt = Date.now(); },
       onClick: () => insert(g),
-    }, g))));
+    }, g)))));
 
   function insert(g) {
     tap(4);
