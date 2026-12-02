@@ -29,7 +29,7 @@ export function createBench({ initial = '' } = {}) {
   }
   function draw() {
     seg.replaceChildren(segBtn('decode', 'Decode'), segBtn('encode', 'Encode'));
-    pocket.replaceChildren(...save().pocket.slice(0, 8).map((p) => h('button.chip-btn', { title: p, onClick: () => { input.value = p; draw(); } }, p.length > 26 ? p.slice(0, 25) + '…' : p)));
+    pocket.replaceChildren(...save().pocket.slice(0, 8).map((p) => h('button.chip-btn', { title: p, onClick: () => { input.value = p; draw(); } }, p.length > 90 ? p.slice(0, 89) + '…' : p)));
     const t = input.value; results.replaceChildren();
     if (!t.trim()) { results.append(h('p.muted.small', 'Results appear here. Try pasting a line from the Source tool.')); return; }
     const list = runAll(t, mode);

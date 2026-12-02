@@ -1,4 +1,4 @@
-import { h } from '../core/h.js';
+import { h, copy } from '../core/h.js';
 import { icon } from '../core/icons.js';
 import { parseTarget, formatTarget, renderDoc } from '../net/vnet.js';
 import { inject } from '../net/runtime.js';
@@ -34,7 +34,7 @@ export function createBrowser({ level, net, onAlert, onLoad, onHold }) {
     addr.value = formatTarget(u);
     status.textContent = S.last ? String(S.last.res.status) : ''; status.className = 'status-pill ' + (S.last ? statusClass(S.last.res.status) : '');
     backBtn.disabled = S.idx <= 0;
-    tabline.replaceChildren(h('i'), h('span.eyebrow', 'TAB'), h('span.tab-title', S.title || '…'), h('span.tab-host', net.host));
+    tabline.replaceChildren(h('i'), h('span.eyebrow', 'TAB'), h('span.tab-title', { title: 'Tap to copy', onClick: async () => { if (S.title) toast((await copy(S.title)) ? 'Tab title copied' : 'Copy failed'); } }, S.title || '…'), h('span.tab-host', net.host));
   }
   function paintHold() { holdBadge.hidden = !S.hold; }
 
