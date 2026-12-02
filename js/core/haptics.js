@@ -36,7 +36,13 @@ if (typeof document !== 'undefined') {
 let lastHx = 0, lastTap = 0;   // lastHx: an overlay already ticked, so the script tick stays quiet
 function iosTick() {
   if (Date.now() - lastHx < 300) return;
+  // The tick is a click on a real <label>+<input switch>. Never let that steal focus from a text field the person is typing in
+  // (it used to drop the keyboard for a moment): put focus back at once if anything moved it.
+  const a = document.activeElement, sel = a && a.selectionStart != null ? [a.selectionStart, a.selectionEnd] : null;
   try { ensureSwitch()?.click(); } catch { /* unsupported */ }
+  if (a && a !== document.body && a.tagName !== 'IFRAME' && a.isConnected && document.activeElement !== a) {
+    try { a.focus({ preventScroll: true }); if (sel) a.setSelectionRange(sel[0], sel[1]); } catch { /* none */ }
+  }
 }
 /** A short tick. ms doubles as strength: <=10 light, <=20 success (two ticks), above that error (three). */
 export const tap = (ms = 6) => {

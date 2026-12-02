@@ -36,26 +36,93 @@ export function lockZoom() {
 }
 
 /**
- * Make a button usable while a text field is focused, WITHOUT dropping the keyboard.
+ * Keyboard-accessory keys that NEVER take focus from the text field (iPhone Safari, iOS 17 to 26).
  *
- * Why the keyboard used to vanish when a toolbar key was tapped (iPhone Safari):
- *  - Cancelling `pointerdown` does not stop iOS moving focus: it blurs the field from the touch's synthesized mouse events.
- *    Worse, a cancelled pointerdown suppresses `mousedown`, so the old `mousedown` guard never ran.
- *  - Blurring the field is what lowers the keyboard.
- * Fix: cancel the touch's `touchend` (this suppresses the synthesized mouse events and so the focus change) and fire the
- * click ourselves, only if the finger barely moved, so swiping a scrollable key strip still scrolls. Mouse keeps the
- * classic `mousedown` guard. `click: false` is for keys that handle pointer events themselves (the slide pad).
+ * What went wrong before: a normal tap on a <button> makes WebKit send synthesized mouse events, and the default action of
+ * `mousedown` moves focus away from the field, so the keyboard drops. Cancelling pointerdown/mousedown/touchend only helped in
+ * some cases (a cancelled pointerdown even suppresses mousedown; touchend can arrive too late; a scrolling strip needs touch-action
+ * that fights pointer capture, which is why the slide pad lagged and often never started).
+ *
+ * The one reliable cut is to cancel `touchstart` itself: then iOS never creates the synthesized mouse events, never gives
+ * the button focus, never starts a callout or selection. The price is that the browser no longer scrolls or taps for us, so
+ * this module does both by hand:  tap = finger barely moved, short press;  swipe = scroll the strip (with momentum);
+ * hold = optional key repeat;  drag = the slide pad (`drag: { start, move, end }`).
+ * Mouse and keyboard users keep ordinary click + a mousedown guard.
+ *
+ * Usage: const deck = touchDeck(container);  deck.key(buttonEl, { run, repeat, drag, down });
+ * Scrollable strips inside the container carry the attribute data-scroll.
  */
-export function keepFocus(btn, { click = true } = {}) {
-  let from = null;
-  btn.addEventListener('mousedown', (e) => e.preventDefault());
-  btn.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') e.preventDefault(); });
-  btn.addEventListener('touchstart', (e) => { const t = e.touches[0]; from = t ? { x: t.clientX, y: t.clientY } : null; }, { passive: true });
-  btn.addEventListener('touchend', (e) => {
-    const t = e.changedTouches[0], s = from; from = null;
-    if (e.cancelable) e.preventDefault();                       // no synthesized mousedown/click, so focus stays in the field
-    if (click && s && t && Math.hypot(t.clientX - s.x, t.clientY - s.y) < 10 && !btn.disabled) btn.click();
-  }, { passive: false });
-  btn.addEventListener('touchcancel', () => { from = null; }, { passive: true });
+const acts = new WeakMap();
+let lastTouch = 0;
+export const recentTouch = () => Date.now() - lastTouch < 800;
+
+export function key(btn, act) {
+  acts.set(btn, act);
+  btn.setAttribute('data-act', '');
+  btn.addEventListener('mousedown', (e) => e.preventDefault());                 // mouse: keep focus in the field
+  btn.addEventListener('click', (e) => { e.preventDefault(); if (recentTouch() || act.drag) return; act.run?.(); });
+  btn.addEventListener('contextmenu', (e) => e.preventDefault());
   return btn;
+}
+
+export function touchDeck(root) {
+  let st = null, raf = 0;
+  const TAP = 9, HOLD = 380, EVERY = 70;
+  const clear = () => {
+    if (!st) return;
+    clearTimeout(st.hold); clearInterval(st.loop); st.el?.classList.remove('is-down');
+    st = null;
+  };
+  const momentum = (sc, v) => {
+    cancelAnimationFrame(raf);
+    const step = () => { if (Math.abs(v) < 0.02) return; sc.scrollLeft -= v * 16; v *= 0.94; raf = requestAnimationFrame(step); };
+    raf = requestAnimationFrame(step);
+  };
+  const find = (n) => { const el = n?.closest?.('[data-act]'); return el && root.contains(el) ? el : null; };
+
+  root.addEventListener('touchstart', (e) => {
+    lastTouch = Date.now();
+    if (e.touches.length > 1) { clear(); return; }
+    if (e.cancelable) e.preventDefault();                       // the whole point: no mouse emulation, so no focus change
+    cancelAnimationFrame(raf); clear();
+    const t = e.changedTouches[0], el = find(e.target), act = el && acts.get(el);
+    const sc = e.target.closest?.('[data-scroll]');
+    st = { id: t.identifier, el, act, x: t.clientX, y: t.clientY, sc: sc && root.contains(sc) ? sc : null, sl: sc ? sc.scrollLeft : 0, moved: false, fired: false, lx: t.clientX, lt: e.timeStamp, v: 0 };
+    if (el) el.classList.add('is-down');
+    act?.down?.();
+    if (act?.drag) act.drag.start(t.clientX, t.clientY);
+    else if (act?.repeat) st.hold = setTimeout(() => { if (!st) return; st.fired = true; act.run(); st.loop = setInterval(() => act.run(), EVERY); }, HOLD);
+  }, { passive: false });
+
+  root.addEventListener('touchmove', (e) => {
+    lastTouch = Date.now();
+    if (!st) return;
+    const t = [...e.changedTouches].find((x) => x.identifier === st.id); if (!t) return;
+    if (e.cancelable) e.preventDefault();
+    if (st.act?.drag) { st.act.drag.move(t.clientX, t.clientY); return; }
+    const dx = t.clientX - st.x, dy = t.clientY - st.y;
+    if (!st.moved && Math.hypot(dx, dy) > TAP) {
+      st.moved = true; clearTimeout(st.hold); clearInterval(st.loop); st.el?.classList.remove('is-down');
+    }
+    if (st.moved && st.sc) {
+      st.sc.scrollLeft = st.sl - dx;
+      const dt = e.timeStamp - st.lt; if (dt > 0) st.v = 0.8 * st.v + 0.2 * ((t.clientX - st.lx) / dt);
+      st.lx = t.clientX; st.lt = e.timeStamp;
+    }
+  }, { passive: false });
+
+  const end = (e) => {
+    lastTouch = Date.now();
+    if (!st) return;
+    const t = [...e.changedTouches].find((x) => x.identifier === st.id); if (!t) return;
+    if (e.cancelable) e.preventDefault();
+    const s = st, cancelled = e.type === 'touchcancel';
+    clear();
+    if (s.act?.drag) { s.act.drag.end(); return; }
+    if (s.moved) { if (s.sc && !cancelled && Math.abs(s.v) > 0.1) momentum(s.sc, s.v); return; }
+    if (!cancelled && !s.fired) s.act?.run?.();
+  };
+  root.addEventListener('touchend', end, { passive: false });
+  root.addEventListener('touchcancel', end, { passive: false });
+  return { key };
 }
