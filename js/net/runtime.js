@@ -3,11 +3,17 @@
 // It routes links and forms to the parent (the virtual network), stubs alert/confirm/prompt and exposes `vloc`.
 const CSP = "default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'";
 
-export function inject(html, { nonce, vloc }) {
+export function inject(html, { nonce, vloc, store }) {
   const safe = (s) => JSON.stringify(s).replace(/</g, '\\u003c').replace(/[\u2028\u2029]/g, '');
   const runtime = `<meta http-equiv="Content-Security-Policy" content="${CSP}"><script>(function(){
 var N=${safe(nonce)},P=parent;window.vloc=${safe(vloc)};
 function send(t,d){P.postMessage({n:N,t:t,d:d},'*')}
+/* localStorage and sessionStorage: a sandboxed frame with an opaque origin has none, so the page gets a stand-in that behaves the same, lives on the phone and tells the host what was written (the Store tool shows it). Nothing is ever sent anywhere. */
+var ST=${safe(store || { local: {}, session: {} })};
+function mkStore(area){var d=Object.assign({},ST[area]||{}),has=function(k){return Object.prototype.hasOwnProperty.call(d,k)};
+var api={getItem:function(k){k=String(k);return has(k)?d[k]:null},setItem:function(k,v){k=String(k);d[k]=String(v);send('store',{a:area,k:k,v:d[k]})},removeItem:function(k){k=String(k);delete d[k];send('store',{a:area,k:k,v:null})},clear:function(){d={};send('store',{a:area,clear:1})},key:function(i){var k=Object.keys(d)[i];return k===undefined?null:k}};
+return new Proxy(api,{get:function(t,p){if(p==='length')return Object.keys(d).length;if(typeof p==='string'&&p in t)return t[p];return typeof p==='string'&&has(p)?d[p]:undefined},set:function(t,p,v){api.setItem(p,v);return true},deleteProperty:function(t,p){api.removeItem(p);return true},has:function(t,p){return p in t||has(p)},ownKeys:function(){return Object.keys(d)},getOwnPropertyDescriptor:function(t,p){return has(p)?{value:d[p],enumerable:true,configurable:true,writable:true}:undefined}})}
+try{Object.defineProperty(window,'localStorage',{value:mkStore('local'),configurable:true});Object.defineProperty(window,'sessionStorage',{value:mkStore('session'),configurable:true})}catch(x){}
 /* touch hygiene inside the level page: no pinch or double-tap zoom (the Lens zooms instead), and the host learns when a text field has focus so its symbol rail can type into it */
 var zs=document.createElement('style');zs.textContent='html{touch-action:pan-x pan-y}a,button{-webkit-touch-callout:none}';(document.head||document.documentElement).appendChild(zs);
 ['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault()},{passive:false})});
