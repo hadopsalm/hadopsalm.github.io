@@ -9,14 +9,15 @@ import { closeEditor } from './ui/editor.js';
 import { mountInstallHint, hideInstallHint } from './ui/install.js';
 import { mountHome, mountIntro } from './screens/home.js';
 import { mountStrata } from './screens/strata.js';
+import { mountGlass } from './screens/glass.js';
 import { mountBench } from './screens/benchscreen.js';
 import { mountRecord } from './screens/record.js';
 import { mountLevel } from './screens/level.js';
 import { rankOf } from './levels/index.js';
 import { closeSheet } from './ui/sheet.js';
 
-const TABS = [['home', 'Descent', 'home', '#/'], ['strata', 'Strata', 'strata', '#/strata'], ['bench', 'Bench', 'bench', '#/bench'], ['record', 'Record', 'record', '#/record']];
-const TITLE = { home: 'Hadopsalm · Hymns from the hadal dark', strata: 'Strata · Hadopsalm', bench: 'Bench · Hadopsalm', record: 'Record · Hadopsalm' };
+const TABS = [['home', 'Descent', 'home', '#/'], ['strata', 'Strata', 'strata', '#/strata'], ['bench', 'Bench', 'bench', '#/bench'], ['record', 'Record', 'record', '#/record'], ['glass', 'Glass', 'lens', '#/glass']];
+const TITLE = { home: 'Hadopsalm · Hymns from the hadal dark', strata: 'Strata · Hadopsalm', bench: 'Bench · Hadopsalm', record: 'Record · Hadopsalm', glass: 'Glasshouse · Hadopsalm' };
 const nav = (hash) => { location.hash = hash; };
 
 const app = document.getElementById('app');
@@ -30,7 +31,7 @@ function route() {
   const fromPlay = document.documentElement.classList.contains('in-play');
   closeEditor(); document.activeElement?.blur?.(); resetRail(); hideInstallHint();
   cleanup(); closeSheet(); cleanup = () => {};
-  const [, a, b] = (location.hash || '#/').split('/'), s = save();
+  const [, a, b, c] = (location.hash || '#/').split('/'), s = save();
   const shell = h('main.shell');
   const view = h('div.view');
   lastTab = null;
@@ -40,7 +41,7 @@ function route() {
     return;
   }
   if (a === 'play' && b) { app.replaceChildren(h('div.play-root', view)); view.className = 'view-play'; cleanup = mountLevel(view, b, nav); return; }
-  const tab = ['strata', 'bench', 'record'].includes(a) ? a : 'home';
+  const tab = ['strata', 'bench', 'record', 'glass'].includes(a) ? a : 'home';
   shell.dataset.view = tab;
   const r = rankOf(s.solved);
   shell.append(
@@ -49,7 +50,7 @@ function route() {
     h('nav.tabbar', { 'aria-label': 'Main' }, TABS.map(([id, label, ic, href]) => h('a.tab', { href, 'aria-current': id === tab ? 'page' : null }, icon(ic, 22), h('span', label)))));
   app.replaceChildren(shell);
   document.title = TITLE[tab];
-  cleanup = tab === 'strata' ? mountStrata(view, b) : tab === 'bench' ? mountBench(view) : tab === 'record' ? mountRecord(view, nav) : mountHome(view);
+  cleanup = tab === 'strata' ? mountStrata(view, b) : tab === 'bench' ? mountBench(view) : tab === 'record' ? mountRecord(view, nav) : tab === 'glass' ? mountGlass(view, nav, b, c) : mountHome(view);
   lastTab = tab;
   // Same tab again after a level: restore. A different tab, or a fresh visit: start at the top. A Strata deep link scrolls itself.
   if (!(tab === 'strata' && b)) window.scrollTo(0, fromPlay ? (scrollMem[tab] || 0) : 0);
