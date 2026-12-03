@@ -1,0 +1,21 @@
+// Glasshouse through the real UI: a leak ends a round, a safe answer scores, three losses end the run, practice keeps no lives.
+import { createRequire } from 'node:module';
+import { serve } from './serve.mjs';
+const { chromium, devices } = createRequire(import.meta.url)('playwright');
+const srv = await serve(undefined, 5198), b = await chromium.launch(), c = await b.newContext({ ...devices['iPhone 13'] }), p = await c.newPage();
+let fails = 0; const ok = (v, m) => { if (!v) { fails++; console.error('  ✗', m); } };
+p.on('pageerror', (e) => { fails++; console.error('page error', e.message); });
+await p.addInitScript(() => { try { if (!localStorage.getItem('hadopsalm.save.v1')) localStorage.setItem('hadopsalm.save.v1', JSON.stringify({ v: 1, seed: 'abc', created: 1, solved: {}, hints: {}, notes: { _: '' }, pocket: [], seenIntro: true, seenTour: true, settings: { haptics: true, fontSize: 16, expand: true } })); } catch { /* ignore */ } });
+const title = async () => (await p.locator('.sheet h2').first().innerText()).trim();
+await p.goto('http://localhost:5198/#/glass'); await p.click('text=Start a run');
+await p.tap('button:has-text("Generate and fill")'); await p.waitForSelector('.sheet'); ok((await title()) === 'Breached.', 'preview on a watched screen is a breach');
+await p.tap('button:has-text("Next round")');
+for (let i = 0; i < 4; i++) await p.tap('button[aria-label="Longer"]');
+await p.tap('button:has-text("Generate and fill")'); await p.tap('button:has-text("Create account")'); await p.waitForSelector('.sheet'); ok((await title()) === 'Safe.', 'long hidden password is safe');
+await p.tap('button:has-text("Next round")');
+await p.tap('button:has-text("Skip")'); await p.waitForTimeout(300); await p.tap('button:has-text("Skip")'); await p.waitForTimeout(300);
+ok(await p.locator('h1:has-text("Compromised")').count() === 1, 'three losses end the run');
+const g = await p.evaluate(() => JSON.parse(localStorage.getItem('hadopsalm.save.v1')).glass);
+ok(g && g.runs === 1 && g.rounds['weak-link'] === 'safe', 'progress saved');
+await p.tap('button:has-text("Practice rounds")'); await p.tap('.gl-row >> nth=2'); await p.waitForTimeout(300); ok(await p.locator('.chip:has-text("No lives lost")').count() === 1, 'practice has no lives');
+await b.close(); srv.close(); console.log(fails ? `${fails} failure(s)` : 'ok: Glasshouse works through the UI'); process.exit(fails ? 1 : 0);

@@ -46,7 +46,7 @@ export function mountStrata(root, deepLink) {
   });
 
   root.replaceChildren(h('div.strata',
-    h('div.page-title', h('div.eyebrow', 'Strata'), h('h1', 'Four descents.'), h('p', 'Open any chapter. Within a chapter, each level unlocks the next.')),
+    h('div.page-title', h('div.eyebrow', 'Strata'), h('h1', `${CHAPTERS.length} descents.`), h('p', 'Open any chapter. Within a chapter, each level unlocks the next.')),
     sections));
   // Arriving from Home's "Four descents" list: keep the URL tidy and bring that chapter into view.
   if (target) { history.replaceState(null, '', '#/strata'); requestAnimationFrame(() => target.scrollIntoView({ block: 'start' })); }

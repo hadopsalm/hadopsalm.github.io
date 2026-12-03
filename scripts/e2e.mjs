@@ -60,7 +60,7 @@ async function play(level) {
       await p.locator('.res').filter({ hasText: 'Reverse' }).first().locator('text=Use as input').click(); await p.waitForTimeout(250);
       const b = p.locator('.res').filter({ hasText: 'Base64' }).first(); ok((await b.innerText()).includes(ctx.aux), 'bench chain decodes secret'); await shot('bench'); await closeSheet();
       await address('/'); await fr.locator('input[name=secret]').fill(ctx.aux); await fr.locator('button').click(); await settle(); await bodyHas(key, 'decoded secret unlocks'); break; }
-    case 'brine-1': case 'brine-2': case 'brine-3': case 'brine-5': case 'brine-6': case 'brine-4': {
+    case 'brine-1': case 'brine-2': case 'brine-3': case 'brine-5': case 'brine-6': case 'brine-4': case 'vault-4': {
       await p.fill('#offer', level.payload); await p.press('#offer', 'Enter'); await settle();
       if (level.id === 'brine-4') { await fr.locator('a.btn').click(); } break; }
     case 'relay-1': await tool('Wire'); await p.click('.sheet .switch'); await closeSheet(); await fr.locator('button').click(); await p.waitForSelector('.sheet .req');
@@ -74,9 +74,18 @@ async function play(level) {
     case 'relay-7': {
       await tool('Jar'); const cv = await p.locator('.sheet input.v').first().inputValue(); ok(b64d(cv).includes('guest'), 'pass cookie decodes to guest');
       await p.locator('.sheet input.v').first().fill(b64e(JSON.stringify({ user: 'deckhand', role: 'officer' }))); await p.locator('.sheet input.v').first().dispatchEvent('change'); await p.click('.sticky-actions .btn'); await settle(); await bodyHas(key, 'forged cookie unlocks'); break; }
+    case 'vault-1': await tool('Store'); ok((await p.locator('.sheet input.v').first().inputValue()).includes(key), 'Store tool shows what the script saved'); await closeSheet(); break;
+    case 'vault-2': await tool('Store'); await p.locator('.sheet input.v').first().fill('officer'); await p.locator('.sheet input.v').first().dispatchEvent('change'); await p.click('.sticky-actions .btn'); await settle(); await bodyHas(key, 'edited localStorage role unlocks'); break;
+    case 'vault-3': {
+      const u = (x) => b64e(x).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      await fr.locator('body').waitFor(); await p.reload(); await p.waitForSelector('iframe.vframe'); await settle();
+      await tool('Jar'); await p.locator('.sheet input.v').first().fill(`${u('{"alg":"none","typ":"JWT"}')}.${u('{"sub":"deckhand","role":"officer"}')}.`); await p.locator('.sheet input.v').first().dispatchEvent('change'); await p.click('.sticky-actions .btn'); await settle(); await bodyHas(key, 'alg none token unlocks'); break; }
+    case 'cipherlock-2': {
+      await address('/backup/users.sql'); const hash = (await body().innerText()).match(/'admin',\s+'([0-9a-f]{32})'/)[1];
+      await tool('Hash'); await p.fill('.sheet .bench-in', hash); await settle(); ok((await p.locator('.sheet .res-text').first().innerText()).length > 3, 'Hash tool cracks the md5'); await closeSheet(); break; }
   }
   await shot();
-  if (level.chapter === 'brine') { await p.waitForSelector('.sheet:has-text("The brine burns")', { timeout: 4000 }).catch(() => ok(false, 'alert did not fire')); }
+  if (level.chapter === 'brine' || level.mode === 'alert') { await p.waitForSelector(`.sheet:has-text("${level.winTitle || 'The brine burns'}")`, { timeout: 4000 }).catch(() => ok(false, 'alert did not fire')); }
   else {
     await p.fill('#offer', 'wrong-key-here'); await p.press('#offer', 'Enter'); ok(!(await p.locator('.sheet:has-text("Key accepted")').count()), 'wrong key rejected');
     await p.fill('#offer', key.toUpperCase().replace(/-/g, ' ')); await p.press('#offer', 'Enter');

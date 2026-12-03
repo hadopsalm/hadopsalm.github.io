@@ -8,19 +8,22 @@ import { openSheet, toast, closeSheet } from '../ui/sheet.js';
 import { openSource, openWire, openJar, openBench, openNotes, openHints, openRequest } from '../ui/tools.js';
 import { tap, buzz } from '../core/haptics.js';
 import { expandable, TOKENS } from '../ui/editor.js';
+import { openStore, openHash } from '../ui/vaulttools.js';
 
+const EXTRA = { store: ['store', 'Store', openStore], hash: ['hash', 'Hash', openHash] };
 const TOOLS = [['source', 'Source', openSource], ['wire', 'Wire', openWire], ['jar', 'Jar', openJar], ['bench', 'Bench', openBench], ['notes', 'Notes', openNotes], ['hint', 'Hints', openHints]];
 
 export function mountLevel(root, id, nav) {
   const level = BY_ID[id], s0 = save();
   if (!level || !isUnlocked(id, s0.solved)) { nav('#/strata'); return () => {}; }
   const ctx = ctxFor(s0.seed, id), net = createNet(level, ctx), ch = chapterOf(id);
-  const isAlert = level.chapter === 'brine';
+  const isAlert = level.chapter === 'brine' || level.mode === 'alert';
+  const toolset = [...TOOLS.slice(0, 4), ...(level.uses || []).map((u) => EXTRA[u]).filter(Boolean), ...TOOLS.slice(4)];
   let done = false;
 
   const browser = createBrowser({
-    level, net,
-    onAlert: (msg) => { if (isAlert && !done) { done = true; complete(`alert(${JSON.stringify(msg).slice(0, 40)})`); } },
+    level, net, ctx,
+    onAlert: (msg) => { if (isAlert && !done && (!level.alertOk || level.alertOk(String(msg), ctx))) { done = true; complete(`alert(${JSON.stringify(msg).slice(0, 40)})`); } },
     onHold: (sp, send) => openRequest(browser, net, sp, send, { held: true }),
   });
 
@@ -63,7 +66,7 @@ export function mountLevel(root, id, nav) {
     const nxt = nextOf(id), s = save(), r = rankOf(s.solved), hints = s.hints[id] || 0;
     const d = level.debrief;
     openSheet({
-      eyebrow: `${ch.name} · ${level.depth} m`, title: isAlert ? 'The brine burns.' : 'Key accepted.', size: 'full',
+      eyebrow: `${ch.name} · ${level.depth} m`, title: level.winTitle || (isAlert ? 'The brine burns.' : 'Key accepted.'), size: 'full',
       body: h('div.result',
         first && h('p.lead.ok', hints ? `Descended with ${hints} hint${hints > 1 ? 's' : ''}.` : 'A clean descent. No hints.'),
         rankUp && h('p.rankup', icon('sparkle', 14), `New rank: ${r.name}`),
@@ -79,7 +82,8 @@ export function mountLevel(root, id, nav) {
     h('div.lvl-title', h('div.eyebrow', `${ch.name} · ${String(level.n).padStart(2, '0')} · ${level.depth} m`), h('h1', level.title)),
     h('button.icon-btn', { 'aria-label': 'Hints', onClick: () => openHints(level) }, icon('hint', 22)));
   const goal = h('div.goal-strip', h('span.eyebrow', 'Goal'), h('span', level.goal));
-  const tools = h('div.tools', TOOLS.map(([ic, label, fn]) => h('button.tool', { 'aria-label': label, onClick: () => { tap(6); fn === openSource ? openSource(browser) : fn === openWire ? openWire(browser, net, level) : fn === openJar ? openJar(browser, net) : fn === openNotes ? openNotes(id) : fn === openHints ? openHints(level) : openBench(); } }, icon(ic, 22), h('span', label))));
+  const run = (fn) => (fn === openSource ? openSource(browser) : fn === openWire ? openWire(browser, net, level) : fn === openJar ? openJar(browser, net) : fn === openStore ? openStore(browser) : fn === openHash ? openHash() : fn === openNotes ? openNotes(id) : fn === openHints ? openHints(level) : openBench());
+  const tools = h('div.tools', { style: { gridTemplateColumns: `repeat(${toolset.length},1fr)` } }, toolset.map(([ic, label, fn]) => h('button.tool', { 'aria-label': label, onClick: () => { tap(6); run(fn); } }, icon(ic, 22), h('span', label))));
   const dock = h('div.dock', tools, form);
   const el = h('div.lvl', lvlBar, goal, browser.el, dock);
   root.replaceChildren(el);

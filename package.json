@@ -8,9 +8,9 @@
     "dev": "node scripts/serve.mjs",
     "fonts": "node scripts/fetch-fonts.mjs",
     "assets": "node scripts/generate-assets.mjs",
-    "verify": "node scripts/check-imports.mjs && node scripts/verify-levels.mjs",
+    "verify": "node scripts/check-imports.mjs && node scripts/verify-levels.mjs && node scripts/verify-glass.mjs",
     "build": "node scripts/build.mjs",
-    "test:e2e": "node scripts/e2e.mjs"
+    "test:e2e": "node scripts/e2e.mjs && node scripts/e2e-glass.mjs"
   },
   "engines": { "node": ">=20" }
 }
