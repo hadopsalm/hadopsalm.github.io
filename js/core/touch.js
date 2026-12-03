@@ -56,6 +56,63 @@ const acts = new WeakMap();
 let lastTouch = 0;
 export const recentTouch = () => Date.now() - lastTouch < 800;
 
+/**
+ * Makes one keyboard-accessory button that never takes focus from the text field (used by the symbol rail and the editor toolbar).
+ * Touch: touchstart is cancelled (so iOS never moves focus or fakes mouse events) and the tap is replayed by hand as a click when
+ * the finger barely moved. A swipe that starts on the button scrolls the nearest horizontal strip, with momentum.
+ * Mouse: mousedown is cancelled, so focus stays in the field; the normal click still fires.
+ * `{ click: false }` is for controls that read pointer events themselves (the cursor pad): focus is kept, no click is replayed.
+ * Returns the same element, so it wraps `h(...)` directly.
+ */
+export function keepFocus(btn, { click = true } = {}) {
+  const TAP = 9;
+  let st = null, raf = 0;
+  const strip = (el) => { for (let p = el.parentElement; p; p = p.parentElement) { const o = getComputedStyle(p).overflowX; if ((o === 'auto' || o === 'scroll') && p.scrollWidth > p.clientWidth) return p; } return null; };
+  const momentum = (sc, v) => {
+    cancelAnimationFrame(raf);
+    const step = () => { if (Math.abs(v) < 0.02) return; sc.scrollLeft -= v * 16; v *= 0.94; raf = requestAnimationFrame(step); };
+    raf = requestAnimationFrame(step);
+  };
+  const done = () => { btn.classList.remove('is-down'); st = null; };
+  btn.addEventListener('mousedown', (e) => e.preventDefault());
+  btn.addEventListener('contextmenu', (e) => e.preventDefault());
+  btn.addEventListener('touchstart', (e) => {
+    lastTouch = Date.now();
+    if (e.cancelable) e.preventDefault();
+    if (e.touches.length > 1) { done(); return; }
+    cancelAnimationFrame(raf);
+    const t = e.changedTouches[0], sc = click ? strip(btn) : null;
+    st = { id: t.identifier, x: t.clientX, y: t.clientY, sc, sl: sc ? sc.scrollLeft : 0, moved: false, lx: t.clientX, lt: e.timeStamp, v: 0 };
+    btn.classList.add('is-down');
+  }, { passive: false });
+  btn.addEventListener('touchmove', (e) => {
+    lastTouch = Date.now();
+    if (!st) return;
+    const t = [...e.changedTouches].find((x) => x.identifier === st.id); if (!t) return;
+    if (e.cancelable) e.preventDefault();
+    const dx = t.clientX - st.x, dy = t.clientY - st.y;
+    if (!st.moved && Math.hypot(dx, dy) > TAP) { st.moved = true; btn.classList.remove('is-down'); }
+    if (st.moved && st.sc) {
+      st.sc.scrollLeft = st.sl - dx;
+      const dt = e.timeStamp - st.lt; if (dt > 0) st.v = 0.8 * st.v + 0.2 * ((t.clientX - st.lx) / dt);
+      st.lx = t.clientX; st.lt = e.timeStamp;
+    }
+  }, { passive: false });
+  const end = (e) => {
+    lastTouch = Date.now();
+    if (!st) return;
+    const t = [...e.changedTouches].find((x) => x.identifier === st.id); if (!t) return;
+    if (e.cancelable) e.preventDefault();
+    const s = st, cancelled = e.type === 'touchcancel';
+    done();
+    if (s.moved) { if (s.sc && !cancelled && Math.abs(s.v) > 0.1) momentum(s.sc, s.v); return; }
+    if (!cancelled && click && !btn.disabled) btn.click();
+  };
+  btn.addEventListener('touchend', end, { passive: false });
+  btn.addEventListener('touchcancel', end, { passive: false });
+  return btn;
+}
+
 export function key(btn, act) {
   acts.set(btn, act);
   btn.setAttribute('data-act', '');
