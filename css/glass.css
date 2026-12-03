@@ -1,0 +1,51 @@
+/* Glasshouse (the password mini-game) and the fifth tab. Uses the shared tokens only. */
+.tabbar{grid-template-columns:repeat(5,1fr)}
+.tab span{white-space:nowrap}
+.gl-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.gl-stats .stat{padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--deep)}
+.gl-stats .stat small{display:block;font:500 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.gl-stats .stat b{display:block;margin-top:4px;font:500 20px var(--mono);color:var(--bone)}
+.gl-row{display:flex;align-items:center;gap:12px;width:100%;padding:14px;min-height:56px;text-align:left;border-bottom:1px solid var(--line);color:inherit}
+.gl-row:last-child{border-bottom:0}.gl-row:active{background:var(--deep)}
+.gl-row .c-main small{display:block;font:500 11px var(--mono);color:var(--dim);margin-top:2px}
+.gl-row .c-tag.ok,.concept .c-tag.ok{color:var(--ok)}
+.gl-round{display:grid;gap:14px;padding-bottom:24px}
+.gl-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding-top:18px}
+.gl-head h1{font:italic 400 clamp(28px,8.5vw,36px)/1.15 var(--serif);margin-top:6px}
+.gl-meta{display:grid;gap:6px;justify-items:end;flex:none}
+.gl-pips{display:flex;gap:5px;padding-top:4px}.gl-pips i{width:10px;height:10px;border-radius:50%;background:var(--bone)}.gl-pips i.x{background:transparent;border:1px solid var(--bad);position:relative}
+.gl-brief{font-size:15px;line-height:1.55;color:var(--fog)}
+.gl-eye{position:sticky;top:calc(var(--top) + 4px);z-index:5;padding:10px 12px;border-radius:14px;border:1px solid var(--line-strong);background:rgba(13,16,19,.96);backdrop-filter:blur(6px);display:grid;gap:6px}
+.gl-eye.hit{border-color:var(--bad);animation:shake .32s}
+.gl-eye-top{display:flex;align-items:center;gap:10px;color:var(--bright)}.gl-eye-top b{flex:1;min-width:0;font:500 12px var(--mono);letter-spacing:.04em}
+.gl-live{font:500 9.5px var(--mono);letter-spacing:.14em;color:var(--bad);display:flex;align-items:center;gap:5px}.gl-live::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;animation:glpulse 1.2s infinite}
+.gl-eye.hit .gl-live,.gl-eye:has(.gl-live:is(:empty)) .gl-live{animation:none}
+@keyframes glpulse{50%{opacity:.25}}
+.gl-feed{list-style:none;margin:0;padding:0;display:grid;gap:2px;font:12px/1.4 var(--mono);color:var(--dim)}
+.gl-feed li:last-child{color:var(--fog)}.gl-feed li.ok{color:var(--ok)}.gl-feed li.leak{color:var(--bad)}
+.gl-form{display:grid;gap:16px;padding:14px}
+.gl-field{display:grid;gap:8px}
+.gl-pw{display:flex;align-items:center;gap:8px;min-height:52px;padding:0 6px 0 14px;border-radius:12px;border:1px solid var(--line-strong);background:var(--void)}
+.gl-pw code{flex:1;min-width:0;font:15px var(--mono);overflow-wrap:anywhere;padding:10px 0;letter-spacing:.04em}.gl-pw code.dim{color:var(--dim);letter-spacing:0}
+.gl-meter{display:grid;gap:6px}.gl-meter .meter{position:relative;overflow:visible}.gl-meter .meter i{display:block}
+.gl-meter u{position:absolute;top:-4px;width:2px;height:13px;background:var(--warn);text-decoration:none}
+.gl-mrow{display:flex;justify-content:space-between;gap:8px;font:500 11.5px var(--mono);color:var(--fog);flex-wrap:wrap}
+.gl-group{display:grid;gap:8px}
+.gl-group .row{gap:8px}
+.gl-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line-strong);color:var(--bone);font:500 13px var(--sans, inherit);text-align:left;background:transparent}
+.gl-btn:active:not(:disabled){background:var(--deep)}.gl-btn:disabled{opacity:.45}
+.gl-btn.on{background:var(--bone);color:var(--void);border-color:var(--bone)}
+.gl-btn.wide{width:100%}
+.gl-step{display:flex;align-items:center;gap:2px}.gl-step output{min-width:78px;text-align:center;font:500 12.5px var(--mono)}
+.gl-set{padding:6px 0}
+.gl-out{padding:12px;border-radius:12px;border:1px dashed var(--line-strong);font:14px var(--mono);overflow-wrap:anywhere;color:var(--bone)}.gl-out.dim{color:var(--dim)}
+.gl-opts{display:grid}
+.gl-opt{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 14px;min-height:60px;text-align:left;font-size:15px;line-height:1.4;border-bottom:1px solid var(--line);color:var(--bone)}
+.gl-opt:last-child{border-bottom:0}.gl-opt:active:not(:disabled){background:var(--deep)}.gl-opt[aria-pressed=true]{background:var(--deep)}
+.gl-foot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.gl-endrow{display:flex;gap:8px;margin-top:16px}
+.result{display:grid;gap:12px}
+.result .lead.bad{color:var(--bad)}.result .lead.warn{color:var(--warn)}
+.stat+.stat{margin:0}
+@media (prefers-reduced-motion:reduce){.gl-live::before,.gl-eye.hit{animation:none}}
+.gl .page-title{margin-bottom:16px}
