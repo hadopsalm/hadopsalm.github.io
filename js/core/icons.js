@@ -31,6 +31,20 @@ const P = {
   share: 'M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1', squarePlus: 'M4 4h16v16H4zM12 8v8M8 12h8',
   expand: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',
   brackets: 'M8 4H6v16h2M16 4h2v16h-2',
+  hash: 'M5 9h14M5 15h14M10 4 8 20M16 4l-2 16',
+  store: 'M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6',
+  eyeOff: 'M3 3l18 18M10.6 5.1A9.7 9.7 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6C3.9 8.4 2 12 2 12s4 7 10 7c1.6 0 3-.4 4.3-1M9.9 9.9a2.5 2.5 0 0 0 3.2 3.2',
+  key: 'M14.5 9.5a4 4 0 1 1-1.4 3L4 21.5v-3h3v-2h2l2.2-2.2M16.5 8.5h.01',
+  clip: 'M9 4h6v3H9zM7 5.5H5v15h14v-15h-2M9 12h6M9 16h4',
+  finger: 'M7 11a5 5 0 0 1 10 0v2M12 8.5a2.5 2.5 0 0 0-2.5 2.5v3c0 2-.6 3.6-1.5 5M12 11v3.5c0 2 .6 3.6 1.5 5M15.5 12v2.5c0 1.4.3 2.6.8 3.6M4.5 14c0 2.4.6 4.5 1.7 6',
+  warn: 'M12 3 2 20h20zM12 10v4M12 17h.01',
+  phone: 'M7 3h10v18H7zM11 18h2',
+  user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',
+  cookie: 'M12 3a9 9 0 1 0 9 9 4 4 0 0 1-4-4 4 4 0 0 1-5-5zM8.5 10h.01M12 15h.01M15.5 14h.01M9 15.5h.01',
+  stop: 'M8 3h8l5 5v8l-5 5H8l-5-5V8zM8 12h8',
+  bolt: 'M13 3 5 13h6l-1 8 8-10h-6z',
+  trophy: 'M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8 21h8M10 18h4',
+  die: 'M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5M12 12v10',
 };
 export const ico = (name, size = 20, stroke = 1.6) =>
   `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${stroke}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="flex:none"><path d="${P[name] || P.sparkle}"/></svg>`;
