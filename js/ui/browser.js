@@ -9,9 +9,10 @@ import { setFrameTarget, railBusy } from './rail.js';
 const statusClass = (s) => (s >= 500 || s >= 400 ? 'bad' : s >= 300 ? 'warn' : 'ok');
 
 /** The in-app browser: address bar, title tab line, sandboxed iframe, Lens (zoom, filters, lantern), Hold. */
-export function createBrowser({ level, net, onAlert, onLoad, onHold }) {
+export function createBrowser({ level, net, ctx, onAlert, onLoad, onHold }) {
   const nonce = Math.random().toString(36).slice(2) + Date.now().toString(36);
-  const S = { hist: [], idx: -1, lens: { invert: false, b: 1, c: 1, zoom: 1, lantern: false }, hold: false, last: null, title: '', url: null, loading: false };
+  const seed = (level.storage && ctx && level.storage(ctx)) || {};
+  const S = { store: { local: { ...(seed.local || {}) }, session: { ...(seed.session || {}) } }, hist: [], idx: -1, lens: { invert: false, b: 1, c: 1, zoom: 1, lantern: false }, hold: false, last: null, title: '', url: null, loading: false };
 
   const addr = h('input.addr', { type: 'text', inputmode: 'url', autocapitalize: 'off', autocorrect: 'off', autocomplete: 'off', spellcheck: 'false', enterkeyhint: 'go', 'aria-label': 'Address' });
   const status = h('span.status-pill');
@@ -44,7 +45,7 @@ export function createBrowser({ level, net, onAlert, onLoad, onHold }) {
     S.last = r.final; S.url = r.url;
     if (push) { S.hist = S.hist.slice(0, S.idx + 1); S.hist.push({ ...sp, shown: r.url }); S.idx = S.hist.length - 1; }
     S.title = ''; paintBar(); setFrameTarget(null);
-    iframe.srcdoc = inject(renderDoc(r.final.res), { nonce, vloc: { path: r.url.path, query: r.url.query, hash: r.url.hash || '', host: net.host, href: full(r.url) } });
+    iframe.srcdoc = inject(renderDoc(r.final.res), { nonce, store: S.store, vloc: { path: r.url.path, query: r.url.query, hash: r.url.hash || '', host: net.host, href: full(r.url) } });
     onLoad?.(r);
     return r;
   }
@@ -73,6 +74,7 @@ export function createBrowser({ level, net, onAlert, onLoad, onHold }) {
     else if (m.t === 'focus') setFrameTarget((g) => iframe.contentWindow?.postMessage({ n: nonce, t: 'insert', v: g }, '*'));
     else if (m.t === 'blur') { if (!railBusy()) setFrameTarget(null); }
     else if (m.t === 'alert') onAlert?.(m.d);
+    else if (m.t === 'store') { const d = m.d, a = d.a === 'session' ? 'session' : 'local'; if (d.clear) S.store[a] = {}; else if (d.v === null) delete S.store[a][d.k]; else S.store[a][d.k] = d.v; }
     else if (m.t === 'nav') {
       const d = m.d; let u;
       try { u = new URL(d.href || '', full(S.url || { path: '/', query: {} })); } catch { return; }
@@ -121,6 +123,7 @@ export function createBrowser({ level, net, onAlert, onLoad, onHold }) {
     navigate: (sp, o) => nav(sp, o), exec,
     setHold(v) { S.hold = !!v; paintHold(); }, get hold() { return S.hold; },
     get last() { return S.last; }, get url() { return S.url; }, get title() { return S.title; },
+    get store() { return S.store; },
     toggleLens, focusAddr: () => addr.focus(),
     destroy() { window.removeEventListener('message', onMessage); setFrameTarget(null); iframe.srcdoc = ''; },
   };
