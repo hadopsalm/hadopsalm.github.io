@@ -65,7 +65,7 @@ async function play(level) {
       if (level.id === 'brine-4') { await fr.locator('a.btn').click(); } break; }
     case 'relay-1': await tool('Wire'); await p.click('.sheet .switch'); await closeSheet(); await fr.locator('button').click(); await p.waitForSelector('.sheet .req');
       await p.locator('.req .kv .v').last().fill('me@example.invalid'); await p.click('.sticky-actions .btn'); await settle(); await bodyHas(key, 'held form edit sends mail to me'); break;
-    case 'relay-2': await tool('Source'); await p.fill('.search', 'var _s'); await p.locator('.line').first().click(); await closeSheet(); await tool('Bench'); await p.locator('.chip-btn').first().click(); await p.waitForTimeout(300);
+    case 'relay-2': await tool('Source'); await p.fill('.search', 'var _s'); await p.locator('.line').first().click(); await closeSheet(); await tool('Bench'); await p.locator('.snip-load').first().click(); await p.waitForTimeout(300);
       ok((await p.locator('.res-text').allInnerTexts()).some((t) => t.includes(key)), 'pocket + bench decodes char codes'); await closeSheet(); break;
     case 'relay-3': await address('/'); await tool('Bench'); await p.fill('.bench-in', await fr.locator('pre').innerText()); await p.click('.sweep-head'); ok((await p.locator('.sweep-row.likely').first().innerText()).includes(key), 'caesar sweep finds key'); await closeSheet(); break;
     case 'relay-4': await p.click('[aria-label=Lens]'); for (const [i, v] of [[0, '5'], [1, '12']]) await p.locator('.lens-row input').nth(i).evaluate((e, v) => { e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); }, v); await settle(); await shot('contrast'); break;
