@@ -157,10 +157,16 @@ export function mountGlass(root, nav, sub, arg) {
         h('div.card.pad', h('div.eyebrow', 'What happened'), h('p.lead', res.reason)),
         h('div.card.pad', h('div.eyebrow', 'What this teaches'), h('p.lead', def.lesson), h('p.muted.small', `Source: ${def.source}`)),
         h('div.sticky-actions',
-          run.practice ? [h('button.btn.primary', { onClick: () => { closeSheet(); beginPractice(def.id); } }, icon('reload', 16), 'Try again'), h('button.btn.ghost', { onClick: () => { closeSheet(); go('hub'); } }, 'Back')]
+          run.practice ? practiceActions(win)
             : [h('button.btn.primary', { onClick: () => { closeSheet(); run.i += 1; nextOrEnd(); } }, last ? 'See your run' : 'Next round', icon('arrow', 16))])),
     });
     return sh;
+  }
+  function practiceActions(win) {
+    const idx = ROUNDS.indexOf(def), nxt = ROUNDS[idx + 1];
+    const next = nxt && h('button.btn.' + (win ? 'primary' : 'ghost'), { onClick: () => { closeSheet(); beginPractice(nxt.id); window.scrollTo(0, 0); } }, `Next: ${nxt.title}`, icon('arrow', 16));
+    const again = h('button.btn.' + (win && nxt ? 'ghost' : 'primary'), { onClick: () => { closeSheet(); beginPractice(def.id); } }, icon('reload', 16), 'Try again');
+    return [win ? next : again, win ? again : next, h('button.btn.ghost', { onClick: () => { closeSheet(); go('hub'); } }, 'All rounds')].filter(Boolean);
   }
   function nextOrEnd() {
     if (run.strikes >= MAX_STRIKES || run.i >= ROUNDS.length) { run.over = true; record('_run', 'safe', run.score); go('end'); return; }
