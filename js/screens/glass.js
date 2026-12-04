@@ -70,6 +70,7 @@ export function mountGlass(root, nav, sub, arg) {
         h('div.gl-meta', run.practice ? h('span.chip', 'No lives lost') : pips(run.strikes), !run.practice && h('span.chip', icon('trophy', 14), String(run.score)))),
       eye(), h('p.gl-brief', def.brief),
       def.kind === 'create' ? form() : decide(),
+      s.result && doneBar(),
       h('div.gl-foot', h('button.btn.small.ghost', { onClick: () => { tap(); hint(); } }, icon('hint', 14), s.hinted ? 'Hint shown' : 'Need a hint? Half points'), h('button.btn.small.ghost', { onClick: () => { tap(); if (run.practice) go('hub'); else { run.strikes += 1; run.results.push({ id: def.id, outcome: 'breached' }); record(def.id, 'breached'); run.i += 1; nextOrEnd(); } } }, run.practice ? 'Leave round' : 'Skip (counts as a loss)')));
   }
   function eye() {
@@ -156,11 +157,22 @@ export function mountGlass(root, nav, sub, arg) {
         h('p.lead.' + tone, res.what ? `They captured: ${res.what.length > 40 ? res.what.slice(0, 40) + '…' : res.what}` : win ? `+${pts} points.` : 'Not this time.'),
         h('div.card.pad', h('div.eyebrow', 'What happened'), h('p.lead', res.reason)),
         h('div.card.pad', h('div.eyebrow', 'What this teaches'), h('p.lead', def.lesson), h('p.muted.small', `Source: ${def.source}`)),
-        h('div.sticky-actions',
-          run.practice ? practiceActions(win)
-            : [h('button.btn.primary', { onClick: () => { closeSheet(); run.i += 1; nextOrEnd(); } }, last ? 'See your run' : 'Next round', icon('arrow', 16))])),
+        h('div.sticky-actions', resultActions(win, last))),
     });
     return sh;
+  }
+  function resultActions(win, last) {
+    return run.practice ? practiceActions(win)
+      : [h('button.btn.primary', { onClick: () => { closeSheet(); run.i += 1; nextOrEnd(); } }, last ? 'See your run' : 'Next round', icon('arrow', 16))];
+  }
+  /* Stays on the page after the result sheet is dismissed, so a finished round always has a way forward. */
+  function doneBar() {
+    const res = s.result, win = SUCCESS.has(res.outcome), [title, tone] = OUT[res.outcome] || OUT.breached;
+    const last = !run.practice && (run.strikes >= MAX_STRIKES || run.i >= ROUNDS.length - 1);
+    return h('div.card.pad.gl-done',
+      h('div.eyebrow', 'Round finished'), h('p.lead.' + tone, title),
+      h('div.sticky-actions', resultActions(win, last),
+        h('button.btn.ghost', { onClick: () => resultSheet(res, score(def, res, s.hinted), win) }, 'Show what happened')));
   }
   function practiceActions(win) {
     const idx = ROUNDS.indexOf(def), nxt = ROUNDS[idx + 1];
