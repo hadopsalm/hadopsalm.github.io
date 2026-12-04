@@ -18,4 +18,9 @@ ok(await p.locator('h1:has-text("Compromised")').count() === 1, 'three losses en
 const g = await p.evaluate(() => JSON.parse(localStorage.getItem('hadopsalm.save.v1')).glass);
 ok(g && g.runs === 1 && g.rounds['weak-link'] === 'safe', 'progress saved');
 await p.tap('button:has-text("Practice rounds")'); await p.tap('.gl-row >> nth=2'); await p.waitForTimeout(300); ok(await p.locator('.chip:has-text("No lives lost")').count() === 1, 'practice has no lives');
+await p.tap('button:has-text("Leave round")'); await p.tap('.gl-row >> nth=1');
+for (let i = 0; i < 4; i++) await p.tap('button[aria-label="Longer"]');
+await p.tap('button:has-text("Generate and fill")'); await p.tap('button:has-text("Create account")'); await p.waitForSelector('.sheet');
+ok(await p.locator('.sheet button:has-text("Next: ")').count() === 1, 'practice win offers the next round');
+await p.tap('.sheet button:has-text("Next: ")'); await p.waitForTimeout(300); ok(await p.locator('h1:has-text("The Bank Calls")').count() === 1, 'next round opens');
 await b.close(); srv.close(); console.log(fails ? `${fails} failure(s)` : 'ok: Glasshouse works through the UI'); process.exit(fails ? 1 : 0);
